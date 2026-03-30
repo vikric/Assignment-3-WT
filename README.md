@@ -1,93 +1,122 @@
-# Assignment-3-WT
+# Workorder ?
 
+## Issue 3
 
+As a developer, I want to manage dependencies and organize scripts I use often.  
+Depending on the program environment used, make sure to use manifest files according to best practices.
 
-## Getting started
+## Issue 2
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+As a developer, I want to reuse code.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- [ ] I am looking for packages that solve a problem before I implement my own solution. (not general OAuth packages though)
 
-## Add your files
+- [ ] Before I use a package, I validate the package by checking when it was last updated and how many people use it.
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Issue 1
 
-```
-cd existing_repo
-git remote add origin https://gitlab.lnu.se/1dv027/student/vr222im/exercises/assignment-3-wt.git
-git branch -M main
-git push -uf origin main
-```
+As a developer, I want the code to be clear and well-structured
 
-## Integrate with your tools
+- [ ] The code is split into well defined parts.
 
-* [Set up project integrations](https://gitlab.lnu.se/1dv027/student/vr222im/exercises/assignment-3-wt/-/settings/integrations)
+## Issue 5
 
-## Collaborate with your team
+As a developer, I want the source code to follow a coding standard.
 
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Issue 14
 
-## Test and Deploy
+The web application must use the RESTful API you built in the previous assignment (API) as its data source. The front-end should fetch data from the API — not read directly from a database or local files.
 
-Use the built-in continuous integration in GitLab.
+- [ ] The application fetches data from the API built in the previous assignment.
+- [ ] API requests are handled properly (loading states, error handling).
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## Issue 15
 
-***
+As a user, I want to log in to the dashboard using a third-party OAuth provider so that I can securely access the application and its data.
 
-# Editing this README
+The dashboard must authenticate users via OAuth 2.0 using a third-party provider (e.g. GitHub, Google, or GitLab). After the user authenticates with the OAuth provider, the dashboard maps their identity to a user in your WT1 API (via its existing register/login endpoints) and obtains a JWT. All subsequent API requests use this JWT for authorization.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+![alt text](image.png)
 
-## Suggestions for a good README
+- [ ] Users authenticate via OAuth 2.0 with a third-party provider (e.g. GitHub, Google, or GitLab).
+- [ ] Unauthenticated users are redirected to the OAuth login flow.
+- [ ] The OAuth authorization code exchange is handled server-side (client secret is never exposed to the browser).
+- [ ] After OAuth, the user's identity is mapped to the API user (auto-register if new, or log in if existing) and a JWT is obtained.
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- [ ] The JWT is stored securely and sent with all API requests.
 
-## Name
-Choose a self-explaining name for your project.
+- [ ] The application handles expired or invalid tokens gracefully (e.g. re-authenticate, show an error).
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- [ ] Users can log out and their session/token is cleared.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Issue 8
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+As a developer and end-user, I want the keys and tokens to be handled correctly.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+- [ ] The keys and tokens should not be version controlled by git.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+- [ ] Different keys and secrets are used in development and in production.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+## Issue 11
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+As a user, I want to see an interactive graphical representation of the data
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+The application must include at least one data visualization (chart, map, graph, etc.) that is interactive.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+- [ ] At least one visualization is rendered using a visualization library (e.g. D3.js, Chart.js, Plotly, or similar).
+- [ ] The visualization updates dynamically based on the data fetched from the API.
+- [ ] The user can interact with the visualization in a meaningful way (e.g. hover for details, click to drill down, zoom, pan, or filter).
+- [ ] The visualization handles 10 000+ data points without dumping all raw data into a single chart — data is aggregated, summarized, grouped, or otherwise adapted for meaningful display.
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- [ ] The chosen aggregation/adaptation strategy is appropriate for the data type (e.g. averages over time periods, counts per category, geographic clustering, top-N with drill-down, etc.).
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+- [ ] The user can navigate from high-level overviews to more detailed views of the data (e.g. zoom into a time range, click a category to see its items, paginate through results).
 
-## License
-For open source projects, say how it is licensed.
+## Issue 13
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+As an end-user, I want the web application to load efficiently even with a large amount of data.
+
+- [ ] The application does not fetch the entire dataset at once — use pagination, lazy loading, or on-demand requests to load only the data that is needed.
+- [ ] Filtering, sorting, and other interactions respond without excessive delay.
+- [ ] Long-running operations show a loading indicator or progress feedback to the user.
+- [ ] The application uses at least one deliberate performance strategy (e.g. efficient API queries, caching, background processing, debounced requests, or server-side aggregation).
+
+## Issue 4
+
+As a developer, I want to document the source code.
+
+- [ ] All classes are documented.
+- [ ] All functions/methods, except anonymous ones, are documented.
+
+- [ ] Code hard to understand is documented with line comments.
+
+## Issue 7
+
+As an end-user, I want to access the service over the internet.
+
+The services created need to be accessible over the public internet.
+
+- [ ] HTTPS must be enforced. The application should respond on HTTP, but this should result in a redirect to HTTPS.
+
+- [ ] The services must be resilient against application crashes. The services should restart automatically.
+
+- [ ] The services must be operational in a "production" environment. Only packages necessary for the operational needs should be installed (no development dependencies).
+
+## Issue 6
+
+As a student, I want it to be possible for the examiner to follow the creation of the application.
+
+There must be a complete commit history in all projects when submitting the assignment. To ensure this, make commits often and follow the guidelines at Coursepress Manual, Git Commit Messages.
+
+- [ ] I can show a complete commit history in all projects.
+
+- [ ] I have at least 20 commits (negotiable) in total.
+- [ ] I have a .gitignore file in every project to control that no unnecessary files are committed.
+
+## Issue 12
+
+## Closed?
+
+As a developer, I want to use a specific version of Elastic Search
+
+- [ ] Use Elasticsearch version 6.8.22 or higher
