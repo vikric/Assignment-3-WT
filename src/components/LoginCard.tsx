@@ -1,54 +1,87 @@
+import { useState } from "react";
+import { signInWithGoogle, signInWithGithub } from "../services/OAuth.ts";
+
 type LoginCardProps = {
-  onSubmit?: React.SubmitEventHandler<HTMLFormElement>;
+  onEmailSubmit?: React.SubmitEventHandler<HTMLFormElement>;
 };
 
 /**
- * Visar själva inloggningsrutan.
+ * Visar inloggningsrutan och erbjuder Google-inloggning.
  *
- * @param onSubmit Callback som körs när formuläret skickas.
- * @returns JSX för inloggningskomponenten.
+ * @param onEmailSubmit Hanterare för vanligt formulär-submit.
+ * @returns Renderad login-komponent.
  */
-function LoginCard({ onSubmit }: LoginCardProps) {
+export default function LoginCard({ onEmailSubmit }: LoginCardProps) {
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string>("");
+
+  /**
+   * Hanterar Google OAuth via Firebase.
+   *
+   * @returns Promise som avslutas när inloggningen är klar.
+   */
+  async function handleGoogleLogin(): Promise<void> {
+    try {
+      setIsSigningIn(true);
+      setErrorMessage("");
+
+      const userCredential = await signInWithGoogle();
+      console.log("Inloggad användare:", userCredential.user);
+    } catch (error) {
+      console.error("Google login misslyckades:", error);
+      setErrorMessage("Kunde inte logga in med Google. Försök igen.");
+    } finally {
+      setIsSigningIn(false);
+    }
+  }
+
+  async function handleGithubLogin(): Promise<void> {
+    try {
+      setIsSigningIn(true);
+      setErrorMessage("");
+
+      const userCredential = await signInWithGithub();
+      console.log("Inloggad användare:", userCredential.user);
+    } catch (error) {
+      console.error("Google login misslyckades:", error);
+      setErrorMessage("Kunde inte logga in med Google. Försök igen.");
+    } finally {
+      setIsSigningIn(false);
+    }
+  }
+
   return (
     <div className="w-full max-w-md rounded-2xl border border-white/20 bg-white/10 p-8 shadow-2xl backdrop-blur-sm">
-      <img src="pictures/GameIcon.png" alt="Bild" width={150} className="mx-auto p-0" />
-      <h1 className="mb-2 text-3xl font-bold text-white text-center">GameHub</h1>
-      <p className="mb-6 text-white/80 text-center">Sign in to access your gaming library</p>
-
-      <form onSubmit={onSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="email" className="mb-2 block text-sm font-medium text-white ">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter your email"
-            className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/50"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="password" className="mb-2 block text-sm font-medium text-white">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter your password"
-            className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/50"
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="w-full rounded-xl bg-gradient-to-r from-fuchsia-600 to-violet-500 px-4 py-3 font-semibold text-white"
-        >
-          Sign In
-        </button>
-      </form>
+      <img
+        src="pictures/GameIcon.png"
+        alt="Bild"
+        width={150}
+        className="mx-auto p-0"
+      />
+      ;<h1 className="mb-2 text-3xl font-bold text-white">GameHub</h1>
+      <p className="mb-6 text-white/80">
+        Sign in to access your gaming library
+      </p>
+      <div className="my-4 h-px bg-white/20" />
+      <button
+        type="button"
+        onClick={handleGoogleLogin}
+        disabled={isSigningIn}
+        className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isSigningIn ? "Signing in..." : "Continue with Google"}
+      </button>
+      <button
+        type="button"
+        onClick={handleGithubLogin}
+        disabled={isSigningIn}
+        className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 font-semibold text-white transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {isSigningIn ? "Signing in..." : "Continue with GitHub"}
+      </button>
+      {errorMessage ? (
+        <p className="mt-4 text-sm text-red-300">{errorMessage}</p>
+      ) : null}
     </div>
   );
 }
-
-export default LoginCard;
