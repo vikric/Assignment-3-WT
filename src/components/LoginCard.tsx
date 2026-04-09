@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import type { UserCredential } from "firebase/auth";
 import { signInWithGoogle, signInWithGithub } from "../services/OAuth.ts";
 
 /**
@@ -19,13 +20,31 @@ export default function LoginCard() {
    * @param providerName Name of the provider used for user-facing error messages.
    * @returns Promise that resolves when login handling is complete.
    */
-  async function handleOAuthLogin(signInMethod: () => Promise<{ user: unknown }>, providerName: string): Promise<void> {
+  async function handleOAuthLogin(signInMethod: () => Promise<UserCredential>, providerName: string): Promise<void> {
     try {
       setIsSigningIn(true);
       setErrorMessage("");
 
       const userCredential = await signInMethod();
+
+      const firebaseToken = await userCredential.user.getIdToken();
+      const providerId = userCredential.providerId;
+      console.log("User logged in with provider", providerId);
       console.log("User logged in:", userCredential.user);
+
+      const response = await fetch("http://localhost:8080/auth/oauth", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          idToken: firebaseToken,
+          provider: providerId
+        }),
+      });
+
+      const data = await response.json();
+      localStorage.setItem("access_token", data.access_token);
 
       navigate("/dashboard");
     } catch (error) {

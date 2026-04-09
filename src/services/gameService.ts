@@ -17,7 +17,7 @@ export async function fetchGames(): Promise<Game[]> {
   });
 
   if (!response.ok) {
-    throw new Error(`Kunde inte hämta spel. Status: ${response.status}`);
+    throw new Error(`Could not fetch games. Status: ${response.status}`);
   }
   const test = await response.json();
   console.log(test.data);

@@ -10,6 +10,7 @@ import type { Game } from "../types/game";
  */
 export default function DashboardPage() {
   const [games, setGames] = useState<Game[]>([]);
+  /*   const [images, setImages] = useState<Game[]>([]); */
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
@@ -31,9 +32,11 @@ export default function DashboardPage() {
         setErrorMessage("");
 
         const fetchedGames = await fetchGames();
+        /*         const fetchedImages = await fetchImages(); */
 
         if (isMounted) {
           setGames(fetchedGames);
+          /*           setImages(fetchedImages); */
         }
       } catch (error) {
         console.error("Fel vid hämtning av spel:", error);

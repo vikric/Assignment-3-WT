@@ -2,10 +2,10 @@ import { signInWithPopup, signOut } from "firebase/auth";
 import { auth, googleProvider, githubProvider } from "../../firebaseConfig.ts";
 
 /**
- * Startar Google OAuth-inloggning via popup.
+ * Starts Google OAuth popup.
  *
- * @returns Inloggad användares credentials från Firebase.
- * @throws Vid fel under inloggning.
+ * @returns Logged in users credentials from Firebase.
+ * @throws Error during inlog.
  */
 export async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
@@ -16,9 +16,9 @@ export async function signInWithGithub() {
 }
 
 /**
- * Loggar ut den aktuella användaren.
+ * Logs out active user.
  *
- * @returns En Promise som avslutas när användaren är utloggad.
+ * @returns Promise which is deactivated on user logout.
  */
 export async function logoutUser() {
   await signOut(auth);
