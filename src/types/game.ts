@@ -1,11 +1,3 @@
-/* export type Game = {
-  id: string;
-  title: string;
-  genre: string;
-  platform: string;
-  publisher: string;
-  year: number;
-}; */
 export type Game = {
   id: number;
   name: string;
