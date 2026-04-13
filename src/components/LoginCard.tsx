@@ -1,39 +1,34 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import type { UserCredential } from "firebase/auth";
-import {
-  isProviderLinked,
-  linkGithubToCurrentUser,
-  linkGoogleToCurrentUser,
-  signInWithGithub,
-  signInWithGoogle,
-} from "../services/OAuth.ts";
-import { auth } from "../../firebaseConfig.ts";
+import type { AuthError, UserCredential } from "firebase/auth";
+import { signInWithGithub, signInWithGoogle } from "../services/OAuth";
 
 /**
- * Renders login card with sign-in and provider-linking support.
+ * Firebase auth-fel med kodfält.
+ */
+type FirebaseAuthError = AuthError & {
+  code: string;
+};
+
+/**
+ * Login-kort som enbart hanterar inloggning.
  *
- * @returns Login component.
+ * @returns React-komponent.
  */
 export default function LoginCard() {
   const navigate = useNavigate();
-
-  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string>("");
-
-  const isLoggedIn = Boolean(auth.currentUser);
-  const hasGoogleLinked = isProviderLinked("google.com");
-  const hasGithubLinked = isProviderLinked("github.com");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
   /**
-   * Sends Firebase token to backend and completes app login.
+   * Skickar Firebase-token till backend och avslutar app-login.
    *
    * @param userCredential Firebase user credential.
-   * @returns Promise that resolves when login is complete.
+   * @returns Promise<void>
    */
   async function completeLogin(userCredential: UserCredential): Promise<void> {
     const firebaseToken = await userCredential.user.getIdToken();
-    console.log(firebaseToken);
+
     const response = await fetch("http://localhost:3000/auth/oauth", {
       method: "POST",
       headers: {
@@ -57,100 +52,92 @@ export default function LoginCard() {
   }
 
   /**
-   * Handles Google button click.
-   * If no user is signed in, it signs in with Google.
-   * If a user is already signed in, it links Google to that account instead.
+   * Översätter Firebase-fel till användarvänliga meddelanden.
    *
-   * @returns Promise that resolves when the action is complete.
+   * @param error Okänt fel.
+   * @returns Felmeddelande för UI.
    */
-  async function handleGoogleAction(): Promise<void> {
+  function getAuthErrorMessage(error: unknown): string {
+    const firebaseError = error as FirebaseAuthError;
+
+    switch (firebaseError?.code) {
+      case "auth/account-exists-with-different-credential":
+        return "Det finns redan ett konto med samma e-postadress. Logga in med din befintliga metod först och länka sedan den andra metoden i kontoinställningar.";
+      case "auth/popup-closed-by-user":
+        return "Inloggningsfönstret stängdes innan inloggningen slutfördes.";
+      case "auth/cancelled-popup-request":
+        return "En annan inloggning pågår redan.";
+      default:
+        return "Kunde inte logga in. Försök igen.";
+    }
+  }
+
+  /**
+   * Hanterar Google-login.
+   *
+   * @returns Promise<void>
+   */
+  async function handleGoogleLogin(): Promise<void> {
     try {
       setIsSubmitting(true);
       setErrorMessage("");
 
-      const currentUser = auth.currentUser;
-      const userCredential =
-        currentUser && !isProviderLinked("google.com") ? await linkGoogleToCurrentUser() : await signInWithGoogle();
-
+      const userCredential = await signInWithGoogle();
       await completeLogin(userCredential);
     } catch (error) {
       console.error(error);
-      setErrorMessage("Could not login with Google. Try again.");
+      setErrorMessage(getAuthErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
   }
 
   /**
-   * Handles GitHub button click.
-   * If no user is signed in, it signs in with GitHub.
-   * If a user is already signed in, it links GitHub to that account instead.
+   * Hanterar GitHub-login.
    *
-   * @returns Promise that resolves when the action is complete.
+   * @returns Promise<void>
    */
-  async function handleGithubAction(): Promise<void> {
+  async function handleGithubLogin(): Promise<void> {
     try {
       setIsSubmitting(true);
       setErrorMessage("");
 
-      const currentUser = auth.currentUser;
-      const userCredential =
-        currentUser && !isProviderLinked("github.com") ? await linkGithubToCurrentUser() : await signInWithGithub();
-
+      const userCredential = await signInWithGithub();
       await completeLogin(userCredential);
     } catch (error) {
       console.error(error);
-      setErrorMessage("Could not login with GitHub. Try again.");
+      setErrorMessage(getAuthErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  /*   console.log("isSubmitting: ", isSubmitting);
-  console.log("isLoggedIn: ", isLoggedIn);
-  console.log("hasGithubLinked: ", hasGithubLinked);
-  console.log("hasGoogleLinked: ", hasGoogleLinked);
-  console.log(auth.currentUser); */
   return (
     <div className="w-full max-w-md rounded-2xl border border-white/20 bg-white/10 p-8 text-center shadow-2xl backdrop-blur-sm">
       <img src="/pictures/GameIcon.png" alt="GameHub logo" width={150} className="mx-auto p-0" />
 
       <h1 className="mb-2 text-3xl font-bold text-white">GameHub</h1>
-      <p className="mb-6 text-white/80">
-        {isLoggedIn ? "Link another sign-in method to your account" : "Sign in to access your gaming library"}
-      </p>
+      <p className="mb-6 text-white/80">Sign in to access your gaming library</p>
 
       <div className="my-4 h-px bg-white/20" />
 
       <div className="space-y-3">
         <button
           type="button"
-          onClick={handleGoogleAction}
-          disabled={isSubmitting || (isLoggedIn && hasGoogleLinked)}
+          onClick={handleGoogleLogin}
+          disabled={isSubmitting}
           className="w-full cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 py-3 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {isSubmitting
-            ? "Working..."
-            : isLoggedIn
-              ? hasGoogleLinked
-                ? "Google already linked"
-                : "Link Google"
-              : "Login with Google"}
+          {isSubmitting ? "Working..." : "Login with Google"}
         </button>
 
         <button
           type="button"
-          onClick={handleGithubAction}
-          disabled={isSubmitting || (isLoggedIn && hasGithubLinked)}
+          onClick={handleGithubLogin}
+          disabled={isSubmitting}
           className="w-full cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 py-3 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {isSubmitting
-            ? "Working..."
-            : isLoggedIn
-              ? hasGithubLinked
-                ? "GitHub already linked"
-                : "Link GitHub"
-              : "Login with GitHub"}
+          {isSubmitting ? "Working..." : "Login with GitHub"}
         </button>
       </div>
 

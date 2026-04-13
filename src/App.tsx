@@ -4,6 +4,8 @@ import GuestRoute from "./routes/guestRoute.tsx";
 import DashboardPage from "./pages/DashboardPage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import MainLayout from "./layout/MainLayout.tsx";
+import ProfilePage from "./pages/ProfilePage";
+
 const App = () => {
   return (
     <BrowserRouter>
@@ -16,6 +18,7 @@ const App = () => {
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>
       </Routes>

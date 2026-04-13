@@ -13,7 +13,7 @@ type GameCardProps = {
  */
 export default function GameCard({ game }: GameCardProps) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-lg backdrop-blur-sm">
+    <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-lg backdrop-blur-sm bg-gradient-to-br from-slate-950 via-blue-950 to-purple-900">
       <div className="space-y-4 p-4 text-white">
         <div>
           <h2 className="text-2xl font-bold">{game.name}</h2>
@@ -36,7 +36,7 @@ export default function GameCard({ game }: GameCardProps) {
 
         <button
           type="button"
-          className="w-full rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-500 px-4 py-3 font-semibold text-white transition hover:opacity-70 cursor-pointer"
+          className="w-full rounded-xl bg-gradient-to-br from-slate-950 via-purple-950 to-purple-800 px-4 py-3 font-semibold text-white transition hover:opacity-70 cursor-pointer"
         >
           + Add to Library
         </button>

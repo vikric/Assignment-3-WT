@@ -1,8 +1,16 @@
-import { linkWithPopup, signInWithPopup, signOut, type UserCredential } from "firebase/auth";
-import { auth, githubProvider, googleProvider } from "../../firebaseConfig.ts";
+import {
+  linkWithPopup,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  unlink,
+  type User,
+  type UserCredential,
+} from "firebase/auth";
+import { auth, githubProvider, googleProvider } from "../../firebaseConfig";
 
 /**
- * Signs in with Google when no user is currently authenticated.
+ * Loggar in användaren med Google via popup.
  *
  * @returns Firebase user credential.
  */
@@ -11,7 +19,7 @@ export async function signInWithGoogle(): Promise<UserCredential> {
 }
 
 /**
- * Signs in with GitHub when no user is currently authenticated.
+ * Loggar in användaren med GitHub via popup.
  *
  * @returns Firebase user credential.
  */
@@ -20,10 +28,10 @@ export async function signInWithGithub(): Promise<UserCredential> {
 }
 
 /**
- * Links Google to the currently signed-in Firebase user.
+ * Länkar Google till den aktuellt inloggade användaren.
  *
- * @returns Firebase user credential after linking.
- * @throws Error if there is no signed-in user.
+ * @returns Firebase user credential efter länkning.
+ * @throws Error om ingen användare är inloggad.
  */
 export async function linkGoogleToCurrentUser(): Promise<UserCredential> {
   const currentUser = auth.currentUser;
@@ -36,10 +44,10 @@ export async function linkGoogleToCurrentUser(): Promise<UserCredential> {
 }
 
 /**
- * Links GitHub to the currently signed-in Firebase user.
+ * Länkar GitHub till den aktuellt inloggade användaren.
  *
- * @returns Firebase user credential after linking.
- * @throws Error if there is no signed-in user.
+ * @returns Firebase user credential efter länkning.
+ * @throws Error om ingen användare är inloggad.
  */
 export async function linkGithubToCurrentUser(): Promise<UserCredential> {
   const currentUser = auth.currentUser;
@@ -52,20 +60,71 @@ export async function linkGithubToCurrentUser(): Promise<UserCredential> {
 }
 
 /**
- * Returns true if the current user already has a specific provider linked.
+ * Tar bort Google från den aktuella användaren.
  *
- * @param providerId Firebase provider id.
- * @returns True when the provider is linked.
+ * @returns Promise<void>
+ * @throws Error om ingen användare är inloggad.
+ */
+export async function unlinkGoogleFromCurrentUser(): Promise<void> {
+  const currentUser = auth.currentUser;
+
+  if (!currentUser) {
+    throw new Error("No authenticated user found.");
+  }
+
+  await unlink(currentUser, "google.com");
+}
+
+/**
+ * Tar bort GitHub från den aktuella användaren.
+ *
+ * @returns Promise<void>
+ * @throws Error om ingen användare är inloggad.
+ */
+export async function unlinkGithubFromCurrentUser(): Promise<void> {
+  const currentUser = auth.currentUser;
+
+  if (!currentUser) {
+    throw new Error("No authenticated user found.");
+  }
+
+  await unlink(currentUser, "github.com");
+}
+
+/**
+ * Returnerar true om providern redan är länkad till aktuell användare.
+ *
+ * @param providerId Firebase provider-id.
+ * @returns True om providern är länkad.
  */
 export function isProviderLinked(providerId: "google.com" | "github.com"): boolean {
   return auth.currentUser?.providerData.some((provider) => provider.providerId === providerId) ?? false;
 }
 
 /**
- * Signs out the current user.
+ * Loggar ut den aktuella användaren.
  *
- * @returns Promise that resolves when sign-out is complete.
+ * @returns Promise<void>
  */
 export async function logoutUser(): Promise<void> {
   await signOut(auth);
+}
+
+/**
+ * Hämtar aktuell Firebase-användare.
+ *
+ * @returns User eller null.
+ */
+export function getCurrentUser(): User | null {
+  return auth.currentUser;
+}
+
+/**
+ * Prenumererar på auth-state-förändringar.
+ *
+ * @param callback Callback som får aktuell användare.
+ * @returns Funktion för att avregistrera lyssnaren.
+ */
+export function subscribeToAuthState(callback: (user: User | null) => void): () => void {
+  return onAuthStateChanged(auth, callback);
 }
