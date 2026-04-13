@@ -1,6 +1,6 @@
 import type { Game } from "../types/game";
 
-const GAMES_API_URL = "http://localhost:8080/games";
+const GAMES_API_URL = "http://localhost:3000/games";
 
 /**
  * Fetches all games from the backend API.

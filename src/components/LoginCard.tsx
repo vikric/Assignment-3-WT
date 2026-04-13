@@ -33,8 +33,8 @@ export default function LoginCard() {
    */
   async function completeLogin(userCredential: UserCredential): Promise<void> {
     const firebaseToken = await userCredential.user.getIdToken();
-
-    const response = await fetch("http://localhost:8080/auth/oauth", {
+    console.log(firebaseToken);
+    const response = await fetch("http://localhost:3000/auth/oauth", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -42,15 +42,15 @@ export default function LoginCard() {
       body: JSON.stringify({ idToken: firebaseToken }),
     });
 
-    /*     if (!response.ok) {
+    if (!response.ok) {
       throw new Error("Backend authentication failed.");
-    } */
+    }
 
     const data = await response.json();
 
-    /*     if (!data.access_token) {
+    if (!data.access_token) {
       throw new Error("Missing access token.");
-    } */
+    }
 
     localStorage.setItem("access_token", data.access_token);
     navigate("/dashboard");

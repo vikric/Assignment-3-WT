@@ -3,6 +3,7 @@ import { ProtectedRoute } from "./routes/protectedRoute";
 import GuestRoute from "./routes/guestRoute.tsx";
 import DashboardPage from "./pages/DashboardPage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
+import MainLayout from "./layout/MainLayout.tsx";
 const App = () => {
   return (
     <BrowserRouter>
@@ -13,7 +14,9 @@ const App = () => {
         </Route>
 
         <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<MainLayout />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
