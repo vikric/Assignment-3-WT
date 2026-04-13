@@ -111,6 +111,15 @@ export async function logoutUser(): Promise<void> {
 }
 
 /**
+ * Deletes active user.
+ *
+ * @returns Promise<void>
+ */
+export async function deleteUser(): Promise<void> {
+  await deleteUser();
+}
+
+/**
  * Hämtar aktuell Firebase-användare.
  *
  * @returns User eller null.
@@ -127,4 +136,26 @@ export function getCurrentUser(): User | null {
  */
 export function subscribeToAuthState(callback: (user: User | null) => void): () => void {
   return onAuthStateChanged(auth, callback);
+}
+
+export function getLinkedProviderIds(): string[] {
+  return auth.currentUser?.providerData.map((provider) => provider.providerId) ?? [];
+}
+
+/**
+ * Laddar om aktuell användare från Firebase och returnerar uppdaterade provider-id:n.
+ *
+ * Returvärde:
+ * - Lista med uppdaterade provider-id:n
+ */
+export async function reloadCurrentUserProviders(): Promise<string[]> {
+  const currentUser = auth.currentUser;
+
+  if (!currentUser) {
+    return [];
+  }
+
+  await currentUser.reload();
+
+  return currentUser.providerData.map((provider) => provider.providerId);
 }

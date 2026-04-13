@@ -1,15 +1,18 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
 import {
-  isProviderLinked,
+  getLinkedProviderIds,
   linkGithubToCurrentUser,
   linkGoogleToCurrentUser,
+  reloadCurrentUserProviders,
   unlinkGithubFromCurrentUser,
   unlinkGoogleFromCurrentUser,
 } from "../services/OAuth";
 
+type ProviderAction = "google-link" | "google-unlink" | "github-link" | "github-unlink" | null;
+
 type UseProfileProvidersResult = {
-  isSubmitting: boolean;
+  activeProviderAction: ProviderAction;
   successMessage: string;
   errorMessage: string;
   hasGoogleLinked: boolean;
@@ -21,36 +24,38 @@ type UseProfileProvidersResult = {
 };
 
 /**
- * Hanterar provider-state och actions för profilsidan.
+ * Handles provider-state & actions for profile page.
  *
- * Parametrar:
- * - currentUser: aktuell användare
+ * Parameters:
+ * - currentUser: Active user
  *
- * Returvärde:
- * - state och handlers för providers
+ * Return:
+ * - state & handlers for providers
  */
-export function useProfileProviders(
-  currentUser: User | null
-): UseProfileProvidersResult {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+export function useProfileProviders(currentUser: User | null): UseProfileProvidersResult {
+  const [activeProviderAction, setActiveProviderAction] = useState<ProviderAction>(null);
   const [successMessage, setSuccessMessage] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
-
-  const hasGoogleLinked = useMemo(
-    () => (currentUser ? isProviderLinked("google.com") : false),
-    [currentUser]
-  );
-
-  const hasGithubLinked = useMemo(
-    () => (currentUser ? isProviderLinked("github.com") : false),
-    [currentUser]
-  );
+  const [linkedProviderIds, setLinkedProviderIds] = useState<string[]>([]);
 
   /**
-   * Återställer meddelanden.
+   * Sync provider state on user changes.
    *
-   * Returvärde:
-   * - void
+   */
+  useEffect(() => {
+    if (!currentUser) {
+      setLinkedProviderIds([]);
+      return;
+    }
+
+    setLinkedProviderIds(getLinkedProviderIds());
+  }, [currentUser]);
+
+  const hasGoogleLinked = linkedProviderIds.includes("google.com");
+  const hasGithubLinked = linkedProviderIds.includes("github.com");
+
+  /**
+   * Resets feedback-messages.
    */
   function resetMessages(): void {
     setSuccessMessage("");
@@ -58,69 +63,76 @@ export function useProfileProviders(
   }
 
   /**
-   * Kör en provider-action med gemensam felhantering.
    *
-   * Parametrar:
-   * - action: async funktion att köra
-   * - successText: text vid lyckat resultat
-   * - errorText: text vid fel
+   * Parameters:
+   * - actionKey: unique key for active button
+   * - action: async function to run
+   * - successText: text on success
+   * - errorText: text on error
    *
-   * Returvärde:
-   * - Promise<void>
    */
   async function runProviderAction(
+    actionKey: ProviderAction,
     action: () => Promise<void>,
     successText: string,
-    errorText: string
+    errorText: string,
   ): Promise<void> {
     try {
-      setIsSubmitting(true);
+      setActiveProviderAction(actionKey);
       resetMessages();
 
       await action();
+
+      const updatedProviderIds = await reloadCurrentUserProviders();
+      setLinkedProviderIds(updatedProviderIds);
+
       setSuccessMessage(successText);
     } catch (error) {
       console.error(errorText, error);
       setErrorMessage(errorText);
     } finally {
-      setIsSubmitting(false);
+      setActiveProviderAction(null);
     }
   }
 
   async function handleLinkGoogle(): Promise<void> {
     await runProviderAction(
+      "google-link",
       linkGoogleToCurrentUser,
       "Google is now linked to your account.",
-      "Could not link Google."
+      "Could not link Google.",
     );
   }
 
   async function handleUnlinkGoogle(): Promise<void> {
     await runProviderAction(
+      "google-unlink",
       unlinkGoogleFromCurrentUser,
-      "Google has been removed from your account.",
-      "Could not unlink from Google."
+      "Google has now been unlinked from your account.",
+      "Could not unlink Google.",
     );
   }
 
   async function handleLinkGithub(): Promise<void> {
     await runProviderAction(
+      "github-link",
       linkGithubToCurrentUser,
-      "GitHub has been linked to your account.",
-      "Could not link GitHub."
+      "GitHub is now linked to your account.",
+      "Could not link GitHub.",
     );
   }
 
   async function handleUnlinkGithub(): Promise<void> {
     await runProviderAction(
+      "github-unlink",
       unlinkGithubFromCurrentUser,
-      "GitHub has been unlinked from your account.",
-      "Could not unlink GitHub."
+      "GitHub har tagits bort från ditt konto.",
+      "Kunde inte ta bort GitHub.",
     );
   }
 
   return {
-    isSubmitting,
+    activeProviderAction,
     successMessage,
     errorMessage,
     hasGoogleLinked,

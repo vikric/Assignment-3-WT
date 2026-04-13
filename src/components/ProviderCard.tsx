@@ -1,7 +1,7 @@
 type ProviderCardProps = {
   title: string;
   isLinked: boolean;
-  isSubmitting: boolean;
+  isWorking: boolean;
   onLink: () => Promise<void>;
   onUnlink: () => Promise<void>;
 };
@@ -12,14 +12,20 @@ type ProviderCardProps = {
  * Parametrar:
  * - title: provider-namn
  * - isLinked: om providern är länkad
- * - isSubmitting: om en operation pågår
+ * - isWorking: om just denna providers knapp arbetar
  * - onLink: funktion för länkning
  * - onUnlink: funktion för borttagning
  *
  * Returvärde:
  * - React-komponent
  */
-export default function ProviderCard({ title, isLinked, isSubmitting, onLink, onUnlink }: ProviderCardProps) {
+export default function ProviderCard({
+  title,
+  isLinked,
+  isWorking,
+  onLink,
+  onUnlink,
+}: ProviderCardProps) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 md:flex-row md:items-center md:justify-between">
       <div>
@@ -38,8 +44,8 @@ export default function ProviderCard({ title, isLinked, isSubmitting, onLink, on
 
         <p className="mt-2 text-sm text-white/70">
           {isLinked
-            ? `${title} is connected to your account.`
-            : `Connect your account with ${title} to be able to login with ${title}.`}
+            ? `${title} är kopplat till ditt konto.`
+            : `Koppla ${title} för att kunna logga in med den metoden.`}
         </p>
       </div>
 
@@ -47,19 +53,19 @@ export default function ProviderCard({ title, isLinked, isSubmitting, onLink, on
         <button
           type="button"
           onClick={onUnlink}
-          disabled={isSubmitting}
+          disabled={isWorking}
           className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {isSubmitting ? "Working..." : `Unlink ${title}`}
+          {isWorking ? "Arbetar..." : `Unlink ${title}`}
         </button>
       ) : (
         <button
           type="button"
           onClick={onLink}
-          disabled={isSubmitting}
+          disabled={isWorking}
           className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
         >
-          {isSubmitting ? "Working..." : `Link ${title}`}
+          {isWorking ? "Arbetar..." : `Link ${title}`}
         </button>
       )}
     </div>

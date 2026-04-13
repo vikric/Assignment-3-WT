@@ -1,18 +1,15 @@
 import { useAuthUser } from "../hooks/useAuthUser";
 import { useProfileProviders } from "../hooks/useProfileProviders";
-
 import ProviderCard from "../components/ProviderCard";
+import { deleteUser } from "../services/OAuth";
 
-/**
- * Sida för att visa användarprofil och hantera providers.
- *
- * Returvärde:
- * - React-komponent
- */
 export default function ProfilePage() {
   const currentUser = useAuthUser();
+
   const {
-    isSubmitting,
+    activeProviderAction,
+    successMessage,
+    errorMessage,
     hasGoogleLinked,
     hasGithubLinked,
     handleLinkGoogle,
@@ -35,18 +32,31 @@ export default function ProfilePage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-purple-900 px-4 py-10">
       <div className="mx-auto max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-8 text-white shadow-2xl backdrop-blur-sm">
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold">Login methods</h2>
-          <p className="mt-1 text-sm text-white/70">Link or unlink the methods you want to use for login.</p>
-          <p>{currentUser.displayName}</p>
-          <p>{currentUser.email}</p>
+        <div className="px-4 py-10 text-center">
+          <h1 className="text-3xl font-bold ">My Account</h1>
+          <p className="mt-2 text-white/70 ">Manage your profile & inlog methods</p>
         </div>
+        <div className="mb-8 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-5">
+            <p className="mb-1 text-sm text-white/60">Namn</p>
+            <p className="font-semibold">{currentUser.displayName ?? "Unknown"}</p>
+          </div>
 
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-5">
+            <p className="mb-1 text-sm text-white/60">E-post</p>
+            <p className="font-semibold">{currentUser.email ?? "Unknown"}</p>
+          </div>
+
+          <div className="rounded-2xl border border-white/20 bg-white/10 p-5 md:col-span-2">
+            <p className="mb-1 text-sm text-white/60">User ID</p>
+            <p className="break-all font-mono text-sm text-white/85">{currentUser.uid}</p>
+          </div>
+        </div>
         <div className="space-y-4">
           <ProviderCard
             title="Google"
             isLinked={hasGoogleLinked}
-            isSubmitting={isSubmitting}
+            isWorking={activeProviderAction === "google-link" || activeProviderAction === "google-unlink"}
             onLink={handleLinkGoogle}
             onUnlink={handleUnlinkGoogle}
           />
@@ -54,11 +64,23 @@ export default function ProfilePage() {
           <ProviderCard
             title="GitHub"
             isLinked={hasGithubLinked}
-            isSubmitting={isSubmitting}
+            isWorking={activeProviderAction === "github-link" || activeProviderAction === "github-unlink"}
             onLink={handleLinkGithub}
             onUnlink={handleUnlinkGithub}
           />
         </div>
+
+        {successMessage ? (
+          <div className="mt-6 rounded-2xl border border-emerald-300/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200">
+            {successMessage}
+          </div>
+        ) : null}
+
+        {errorMessage ? (
+          <div className="mt-6 rounded-2xl border border-red-300/20 bg-red-400/10 px-4 py-3 text-sm text-red-200">
+            {errorMessage}
+          </div>
+        ) : null}
       </div>
     </div>
   );

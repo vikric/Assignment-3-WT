@@ -4,12 +4,6 @@ import { logoutUser } from "../services/OAuth";
 import { getCurrentUser } from "../services/OAuth";
 import { useNavigate } from "react-router";
 
-/**
- * Enkel applikationsheader med logout och användarinformation.
- *
- * Returvärde:
- * - Header-komponent
- */
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const auth = getCurrentUser();
@@ -17,45 +11,60 @@ const Header = () => {
 
   console.log(auth);
 
-  /**
-   * Hanterar utloggning.
-   *
-   * Returvärde:
-   * - Promise<void>
-   */
   const handleLogout = async (): Promise<void> => {
     try {
       setIsLoggingOut(true);
       await logoutUser();
     } catch (error) {
-      console.error("Kunde inte logga ut användaren:", error);
+      console.error("Could not sign out:", error);
     } finally {
       setIsLoggingOut(false);
     }
   };
 
-  const handleEntryClick = async (): Promise<void> => {
+  const handleIndexClick = async (): Promise<void> => {
     navigate("/login");
+  };
+
+  const handleProfileClick = async (): Promise<void> => {
+    navigate("/profile");
   };
 
   return (
     <header className="bg-gradient-to-br from-slate-700 to-purple-800 py-3 px-4">
       <nav className="flex items-center justify-between">
-        <button
-          type="button"
-          onClick={handleEntryClick}
-          className="text-white font-semibold hover:text-purple-200 transition-colors cursor-pointer"
-        >GameHub
-        </button>
+        <div className="flex-1 flex justify-start text-white font-semibold">
+          <button
+            type="button"
+            onClick={handleIndexClick}
+            className="hover:text-purple-200 transition-colors cursor-pointer"
+          >
+            GameHub
+          </button>
+        </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={isLoggingOut}
-          className="rounded bg-white px-4 py-2 text-sm font-medium text-slate-900 disabled:opacity-50"
-        >
-          {isLoggingOut ? "Loggar ut..." : auth?.email}
-        </button>
+        <div className="flex items-center gap-4 text-white font-semibold ">
+          <button className="hover:text-purple-200 transition-colors cursor-pointer">My Library</button>
+          <button className="hover:text-purple-200 transition-colors cursor-pointer">Analysis</button>
+        </div>
+        <div className="flex-1 flex justify-end gap-4 text-white font-semibold ">
+          <button
+            type="button"
+            onClick={handleProfileClick}
+            className="hover:text-purple-200 transition-colors cursor-pointer"
+          >
+            {isLoggingOut ? "Signing out..." : auth?.email}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="text-white font-semibold hover:text-purple-200 transition-colors cursor-pointer"
+          >
+            {isLoggingOut ? "Signing out..." : "Sign Out"}
+          </button>
+        </div>
       </nav>
     </header>
   );
