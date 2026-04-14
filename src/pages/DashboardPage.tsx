@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import GameCard from "../components/GameCard";
 import { fetchGames } from "../services/gameService";
 import type { Game } from "../types/game";
+import "./Dashboard.css";
 
 /**
  * Renders the dashboard page and loads games from the API.
@@ -88,7 +89,7 @@ export default function DashboardPage() {
   }, [games, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-purple-800 px-6 py-8 text-white">
+    <main className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-8 text-white ">
       <section className="mx-auto max-w-7xl space-y-8">
         <header className="space-y-2">
           <h1 className="text-5xl font-bold tracking-tight">Discover Games</h1>
@@ -102,14 +103,10 @@ export default function DashboardPage() {
               value={searchTerm}
               onChange={(event) => setSearchTerm(event.target.value)}
               placeholder="Search games..."
-              className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-white outline-none placeholder:text-white/45"
+              className="rounded-xl border border-white/10 bg-white/15 px-4 py-3 text-white outline-none placeholder:text-white"
             />
 
-            <select
-              value={selectedGenre}
-              onChange={(event) => setSelectedGenre(event.target.value)}
-              className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-white outline-none cursor-pointer"
-            >
+            <select value={selectedGenre} onChange={(event) => setSelectedGenre(event.target.value)}>
               {genres.map((genre) => (
                 <option key={genre} value={genre} className="bg-slate-900">
                   {genre}
@@ -117,11 +114,7 @@ export default function DashboardPage() {
               ))}
             </select>
 
-            <select
-              value={selectedPlatform}
-              onChange={(event) => setSelectedPlatform(event.target.value)}
-              className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-white outline-none cursor-pointer"
-            >
+            <select value={selectedPlatform} onChange={(event) => setSelectedPlatform(event.target.value)}>
               {platforms.map((platform) => (
                 <option key={platform} value={platform} className="bg-slate-900">
                   {platform}
@@ -129,11 +122,7 @@ export default function DashboardPage() {
               ))}
             </select>
 
-            <select
-              value={selectedPublisher}
-              onChange={(event) => setSelectedPublisher(event.target.value)}
-              className="rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-white outline-none cursor-pointer"
-            >
+            <select value={selectedPublisher} onChange={(event) => setSelectedPublisher(event.target.value)}>
               {publishers.map((publisher) => (
                 <option key={publisher} value={publisher} className="bg-slate-900">
                   {publisher}

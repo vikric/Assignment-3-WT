@@ -19,13 +19,7 @@ type ProviderCardProps = {
  * Returvärde:
  * - React-komponent
  */
-export default function ProviderCard({
-  title,
-  isLinked,
-  isWorking,
-  onLink,
-  onUnlink,
-}: ProviderCardProps) {
+export default function ProviderCard({ title, isLinked, isWorking, onLink, onUnlink }: ProviderCardProps) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-white/20 bg-white/10 p-5 md:flex-row md:items-center md:justify-between">
       <div>
@@ -43,9 +37,7 @@ export default function ProviderCard({
         </div>
 
         <p className="mt-2 text-sm text-white/70">
-          {isLinked
-            ? `${title} är kopplat till ditt konto.`
-            : `Koppla ${title} för att kunna logga in med den metoden.`}
+          {isLinked ? `${title} is linked to your account.` : `Link your ${title} account for easier sign-in.`}
         </p>
       </div>
 
@@ -54,18 +46,18 @@ export default function ProviderCard({
           type="button"
           onClick={onUnlink}
           disabled={isWorking}
-          className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 font-semibold text-white transition hover:bg-white/20 cursor-pointer"
         >
-          {isWorking ? "Arbetar..." : `Unlink ${title}`}
+          {isWorking ? "Working..." : `Unlink ${title}`}
         </button>
       ) : (
         <button
           type="button"
           onClick={onLink}
           disabled={isWorking}
-          className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
+          className="rounded-xl border border-white/20 bg-white/10 px-4 py-2 font-semibold text-white transition hover:bg-white/20 cursor-pointer"
         >
-          {isWorking ? "Arbetar..." : `Link ${title}`}
+          {isWorking ? "Working..." : `Link ${title}`}
         </button>
       )}
     </div>

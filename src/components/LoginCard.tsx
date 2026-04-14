@@ -113,7 +113,7 @@ export default function LoginCard() {
   }
 
   return (
-    <div className="w-full max-w-md rounded-2xl border border-white/20 bg-white/10 p-8 text-center shadow-2xl backdrop-blur-sm">
+    <div className="w-full max-w-md rounded-2xl border border-white/20 bg-white/15 p-8 text-center">
       <img src="/pictures/GameIcon.png" alt="GameHub logo" width={150} className="mx-auto p-0" />
 
       <h1 className="mb-2 text-3xl font-bold text-white">GameHub</h1>

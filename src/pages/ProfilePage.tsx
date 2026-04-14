@@ -20,7 +20,7 @@ export default function ProfilePage() {
 
   if (!currentUser) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-purple-900 px-4 py-10">
+      <div className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-4 py-10">
         <div className="mx-auto max-w-2xl rounded-3xl border border-white/20 bg-white/10 p-8 text-center text-white shadow-2xl backdrop-blur-sm">
           <h1 className="mb-2 text-2xl font-bold">Konto</h1>
           <p className="text-white/80">Ingen användare är inloggad.</p>
@@ -30,7 +30,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-purple-900 px-4 py-10">
+    <div className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-4 py-10">
       <div className="mx-auto max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-8 text-white shadow-2xl backdrop-blur-sm">
         <div className="px-4 py-10 text-center">
           <h1 className="text-3xl font-bold ">My Account</h1>
