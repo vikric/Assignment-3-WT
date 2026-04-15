@@ -7,7 +7,7 @@ import {
   reloadCurrentUserProviders,
   unlinkGithubFromCurrentUser,
   unlinkGoogleFromCurrentUser,
-} from "../services/OAuth";
+} from "../services/oAuth";
 
 type ProviderAction = "google-link" | "google-unlink" | "github-link" | "github-unlink" | null;
 

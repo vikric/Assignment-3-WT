@@ -1,7 +1,7 @@
 // components/Header.tsx
 import { useState } from "react";
-import { logoutUser } from "../services/OAuth";
-import { getCurrentUser } from "../services/OAuth";
+import { logoutUser } from "../services/oAuth";
+import { getCurrentUser } from "../services/oAuth";
 import { useNavigate } from "react-router";
 
 const Header = () => {

@@ -1,7 +1,7 @@
 import { useAuthUser } from "../hooks/useAuthUser";
 import { useProfileProviders } from "../hooks/useProfileProviders";
-import ProviderCard from "../components/ProviderCard";
-import { deleteCurrentUser } from "../services/OAuth";
+import ProviderCard from "../components/providerCard";
+import { deleteCurrentUser } from "../services/oAuth";
 
 export default function ProfilePage() {
   const currentUser = useAuthUser();

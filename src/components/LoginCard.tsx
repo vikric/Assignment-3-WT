@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { AuthError, UserCredential } from "firebase/auth";
-import { signInWithGithub, signInWithGoogle } from "../services/OAuth";
+import { signInWithGithub, signInWithGoogle } from "../services/oAuth";
 
 /**
  * Firebase auth-fel med kodfält.

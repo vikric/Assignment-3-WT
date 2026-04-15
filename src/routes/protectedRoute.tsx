@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuthState } from "../hooks/authLogin";
+import { useAuthState } from "../hooks/useAuthLogin";
 
 /**
  * Only allows access for authenticated users.

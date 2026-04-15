@@ -1,4 +1,4 @@
-import LoginCard from "../components/LoginCard";
+import LoginCard from "../components/loginCard";
 
 /**
  * Renders the login page.

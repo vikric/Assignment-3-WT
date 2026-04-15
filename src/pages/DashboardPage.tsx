@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import GameCard from "../components/GameCard";
+import GameCard from "../components/gameCard";
 import GameFilters from "../components/gameFilters";
 import Pagination from "../components/pagination";
 import { useGames } from "../hooks/useGames";

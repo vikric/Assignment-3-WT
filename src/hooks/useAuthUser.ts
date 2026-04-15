@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { User } from "firebase/auth";
-import { subscribeToAuthState } from "../services/OAuth";
+import { subscribeToAuthState } from "../services/oAuth";
 
 /**
  * Håller React-UI synkat med Firebase auth state.
