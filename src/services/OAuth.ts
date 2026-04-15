@@ -4,13 +4,14 @@ import {
   signInWithPopup,
   signOut,
   unlink,
+  deleteUser,
   type User,
   type UserCredential,
 } from "firebase/auth";
 import { auth, githubProvider, googleProvider } from "../../firebaseConfig";
 
 /**
- * Loggar in användaren med Google via popup.
+ * Sign in user with Google via popup.
  *
  * @returns Firebase user credential.
  */
@@ -19,7 +20,7 @@ export async function signInWithGoogle(): Promise<UserCredential> {
 }
 
 /**
- * Loggar in användaren med GitHub via popup.
+ * Sign in user with GitHub via popup.
  *
  * @returns Firebase user credential.
  */
@@ -28,9 +29,9 @@ export async function signInWithGithub(): Promise<UserCredential> {
 }
 
 /**
- * Länkar Google till den aktuellt inloggade användaren.
+ * Links Google to signed in user.
  *
- * @returns Firebase user credential efter länkning.
+ * @returns Firebase user credential after linking.
  * @throws Error om ingen användare är inloggad.
  */
 export async function linkGoogleToCurrentUser(): Promise<UserCredential> {
@@ -115,8 +116,13 @@ export async function logoutUser(): Promise<void> {
  *
  * @returns Promise<void>
  */
-export async function deleteUser(): Promise<void> {
-  await deleteUser();
+export async function deleteCurrentUser(): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    throw new Error("No user found.");
+  }
+
+  await deleteUser(currentUser);
 }
 
 /**

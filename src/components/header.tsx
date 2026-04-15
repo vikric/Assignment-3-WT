@@ -9,7 +9,7 @@ const Header = () => {
   const auth = getCurrentUser();
   const navigate = useNavigate();
 
-  console.log(auth);
+  /* console.log(auth); */
 
   const handleLogout = async (): Promise<void> => {
     try {
