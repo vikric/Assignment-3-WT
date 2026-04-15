@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { AuthError, UserCredential } from "firebase/auth";
-import { signInWithGithub, signInWithGoogle } from "../services/oAuth";
+import { signInWithGithub, signInWithGoogle } from "../../services/oAuth";
 
 /**
  * Firebase auth-fel med kodfält.
@@ -27,9 +27,10 @@ export default function LoginCard() {
    * @returns Promise<void>
    */
   async function completeLogin(userCredential: UserCredential): Promise<void> {
+    const url = import.meta.env.VITE_API_URL
     const firebaseToken = await userCredential.user.getIdToken();
 
-    const response = await fetch("http://localhost:3000/auth/oauth", {
+    const response = await fetch(`${url}/auth/oauth`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

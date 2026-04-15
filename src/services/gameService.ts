@@ -1,15 +1,32 @@
 import type { PaginatedGamesResponse } from "../types/pagination";
-const GAMES_API_URL = "http://localhost:3000/games";
+
+const GAMES_API_URL = import.meta.env.VITE_API_URL + "/games";
 
 export type FetchGamesParams = {
   page?: number;
   limit?: number;
+  genre?: string;
+  platform?: string;
+  publisher?: string;
 };
 
-function buildGamesUrl({ page = 1, limit = 12 }: FetchGamesParams): string {
+function appendQueryParam(url: URL, key: string, value?: string | number): void {
+  if (value === undefined || value === "") {
+    return;
+  }
+
+  url.searchParams.set(key, String(value));
+}
+
+function buildGamesUrl({ page = 1, limit = 12, genre, platform, publisher }: FetchGamesParams): string {
   const url = new URL(GAMES_API_URL);
-  url.searchParams.set("page", String(page));
-  url.searchParams.set("limit", String(limit));
+
+  appendQueryParam(url, "page", page);
+  appendQueryParam(url, "limit", limit);
+  appendQueryParam(url, "genre", genre);
+  appendQueryParam(url, "platform", platform);
+  appendQueryParam(url, "publisher", publisher);
+
   return url.toString();
 }
 

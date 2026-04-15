@@ -1,38 +1,70 @@
-import { useMemo, useState } from "react";
-import GameCard from "../components/gameCard";
-import GameFilters from "../components/gameFilters";
-import Pagination from "../components/pagination";
+import { useState } from "react";
+import GameCard from "../components/games/gameCard";
+import GameFilters from "../components/games/gameFilters";
+import Pagination from "../components/ui/pagination";
+import { useGameFilterOptions } from "../hooks/useGameFilterOptions";
 import { useGames } from "../hooks/useGames";
-import { filterGames, getGenres, getPlatforms, getPublishers } from "../utils/gameFilters";
-import type { Game } from "../types/game";
-import "./Dashboard.css";
+import "./dashboard.css";
 
 /**
  * Renders the dashboard page and displays paginated games.
  *
+ * Genre, platform and publisher filtering is done by the API.
+ *
  * @returns The dashboard page component.
  */
 export default function DashboardPage() {
-  const { games, pagination, isLoading, errorMessage, goToPage, goToNextPage, goToPreviousPage, changeLimit } =
-    useGames();
-
-  const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
   const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
 
-  const genres = useMemo<string[]>(() => getGenres(games), [games]);
-  const platforms = useMemo<string[]>(() => getPlatforms(games), [games]);
-  const publishers = useMemo<string[]>(() => getPublishers(games), [games]);
+  const {
+    genres,
+    platforms,
+    publishers,
+    isLoading: isLoadingFilterOptions,
+    errorMessage: filterOptionsErrorMessage,
+  } = useGameFilterOptions();
 
-  const filteredGames = useMemo<Game[]>(() => {
-    return filterGames(games, {
-      searchTerm,
+  const { games, pagination, isLoading, errorMessage, goToPage, goToNextPage, goToPreviousPage, changeLimit } =
+    useGames({
       selectedGenre,
       selectedPlatform,
       selectedPublisher,
     });
-  }, [games, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
+
+  /**
+   * Updates the selected genre and resets pagination to page one.
+   *
+   * @param value - Selected genre value.
+   * @returns Nothing.
+   */
+  function handleGenreChange(value: string): void {
+    setSelectedGenre(value);
+    goToPage(1);
+  }
+
+  /**
+   * Updates the selected platform and resets pagination to page one.
+   *
+   * @param value - Selected platform value.
+   * @returns Nothing.
+   */
+  function handlePlatformChange(value: string): void {
+    setSelectedPlatform(value);
+    goToPage(1);
+  }
+
+  /**
+   * Updates the selected publisher and resets pagination to page one.
+   *
+   * @param value - Selected publisher value.
+   * @returns Nothing.
+   */
+  function handlePublisherChange(value: string): void {
+    setSelectedPublisher(value);
+    goToPage(1);
+  }
 
   return (
     <main className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-8 text-white">
@@ -45,7 +77,6 @@ export default function DashboardPage() {
         </header>
 
         <GameFilters
-          searchTerm={searchTerm}
           selectedGenre={selectedGenre}
           selectedPlatform={selectedPlatform}
           selectedPublisher={selectedPublisher}
@@ -53,12 +84,19 @@ export default function DashboardPage() {
           platforms={platforms}
           publishers={publishers}
           limit={pagination.limit}
-          onSearchChange={setSearchTerm}
-          onGenreChange={setSelectedGenre}
-          onPlatformChange={setSelectedPlatform}
-          onPublisherChange={setSelectedPublisher}
+          onGenreChange={handleGenreChange}
+          onPlatformChange={handlePlatformChange}
+          onPublisherChange={handlePublisherChange}
           onLimitChange={changeLimit}
         />
+
+        {isLoadingFilterOptions ? <p className="text-white/70">Loading filter options...</p> : null}
+
+        {filterOptionsErrorMessage ? (
+          <div className="rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-red-200">
+            {filterOptionsErrorMessage}
+          </div>
+        ) : null}
 
         {isLoading ? <p className="text-white/70">Loading games...</p> : null}
 
@@ -68,13 +106,13 @@ export default function DashboardPage() {
 
         {!isLoading && !errorMessage ? (
           <>
-            {filteredGames.length === 0 ? (
+            {games.length === 0 ? (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">
                 No games matched your filter.
               </div>
             ) : (
               <section className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
-                {filteredGames.map((game) => (
+                {games.map((game) => (
                   <GameCard key={game.id} game={game} />
                 ))}
               </section>

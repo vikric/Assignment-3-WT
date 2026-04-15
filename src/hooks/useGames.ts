@@ -3,6 +3,12 @@ import { fetchGames } from "../services/gameService";
 import type { Game } from "../types/game";
 import type { PaginationState } from "../types/pagination";
 
+type UseGamesFilters = {
+  selectedGenre: string;
+  selectedPlatform: string;
+  selectedPublisher: string;
+};
+
 type UseGamesResult = {
   games: Game[];
   pagination: PaginationState;
@@ -17,9 +23,13 @@ type UseGamesResult = {
 /**
  * Handles game fetching and pagination state.
  *
+ * Genre, platform and publisher filters are sent to the API so filtering
+ * is applied to the full dataset before pagination.
+ *
+ * @param filters - Selected filter values from the UI.
  * @returns Games, pagination state, loading state, error state and pagination actions.
  */
-export function useGames(): UseGamesResult {
+export function useGames({ selectedGenre, selectedPlatform, selectedPublisher }: UseGamesFilters): UseGamesResult {
   const [games, setGames] = useState<Game[]>([]);
   const [pagination, setPagination] = useState<PaginationState>({
     totalEntries: 0,
@@ -36,7 +46,7 @@ export function useGames(): UseGamesResult {
     let isMounted = true;
 
     /**
-     * Loads games for the current page and limit.
+     * Loads games for the current page, limit and filters.
      *
      * @returns Promise that resolves when loading completes.
      */
@@ -45,9 +55,16 @@ export function useGames(): UseGamesResult {
         setIsLoading(true);
         setErrorMessage("");
 
+        const genreFilter = selectedGenre === "All Genres" ? undefined : selectedGenre;
+        const platformFilter = selectedPlatform === "All Platforms" ? undefined : selectedPlatform;
+        const publisherFilter = selectedPublisher === "All Publishers" ? undefined : selectedPublisher;
+
         const result = await fetchGames({
           page: pagination.page,
           limit: pagination.limit,
+          genre: genreFilter,
+          platform: platformFilter,
+          publisher: publisherFilter,
         });
 
         if (!isMounted) {
@@ -74,7 +91,7 @@ export function useGames(): UseGamesResult {
     return () => {
       isMounted = false;
     };
-  }, [pagination.page, pagination.limit]);
+  }, [pagination.page, pagination.limit, selectedGenre, selectedPlatform, selectedPublisher]);
 
   /**
    * Navigates to a specific page.

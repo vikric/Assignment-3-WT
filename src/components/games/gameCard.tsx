@@ -1,4 +1,4 @@
-import type { Game } from "../types/game";
+import type { Game } from "../../types/game";
 import { CalendarDays, Tag, Gamepad2 } from "lucide-react";
 
 type GameCardProps = {
@@ -13,7 +13,7 @@ type GameCardProps = {
  */
 export default function GameCard({ game }: GameCardProps) {
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-lg backdrop-blur-sm transition hover:border-white/25 ">
+    <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-lg transition hover:border-white/25 ">
       <div className="space-y-4 p-4 text-white">
         <div>
           <h2 className="text-2xl font-bold">{game.name}</h2>
