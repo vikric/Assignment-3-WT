@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import MainLayout from "./layout/mainLayout";
 import ProfilePage from "./pages/profilePage";
 import OAuthCallbackPage from "./pages/oAuthCallbackPage";
+import MyLibraryPage from "./pages/myLibrary";
 
 const App = () => {
   return (
@@ -20,6 +21,7 @@ const App = () => {
         <Route element={<ProtectedRoute />}>
           <Route element={<MainLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
+            <Route path="/mylibrary" element={<MyLibraryPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>
