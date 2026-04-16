@@ -44,7 +44,6 @@ export default function ProfilePage() {
       <div className="mx-auto max-w-3xl rounded-3xl border border-white/20 bg-white/10 p-8 text-white shadow-2xl">
         <div className="px-4 py-10 text-center">
           <h1 className="text-3xl font-bold">My Account</h1>
-          <p className="mt-2 text-white/70">Signed in through server-side GitHub OAuth</p>
         </div>
 
         <div className="mb-8 grid gap-4 md:grid-cols-2">

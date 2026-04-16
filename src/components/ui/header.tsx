@@ -1,10 +1,16 @@
 import { useState } from "react";
 import { logoutUser } from "../../services/oAuth";
 import { useNavigate } from "react-router";
+import { useAuthUser } from "../../hooks/useAuthUser";
 
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const navigate = useNavigate();
+
+  const currentUser = useAuthUser();
+
+  const usernamePart = currentUser?.username?.split("_")[0] ?? "";
+  const shortUsername = usernamePart.charAt(0).toUpperCase() + usernamePart.slice(1);
 
   /**
    * Logs out the active user and redirects to the login page.
@@ -75,7 +81,8 @@ const Header = () => {
             onClick={handleProfileClick}
             className="cursor-pointer transition-colors hover:text-purple-200"
           >
-            {"Profile"}
+            {/* {"Profile"} */}
+            {currentUser?.username ? shortUsername : "Profile"}
           </button>
 
           <button

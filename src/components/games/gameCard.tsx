@@ -60,15 +60,24 @@ export default function GameCard({ game }: GameCardProps) {
       setButtonText("Added");
     } catch (error) {
       console.error("Failed to add game to library:", error);
-      setButtonText("Already added / Failed");
+      if (error instanceof Error) {
+        if (error.message === "Game already exists in library.") {
+          setButtonText("Already added");
+        } else {
+          setButtonText("Failed");
+        }
+      }
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-lg transition hover:border-white/25">
-      <div className="space-y-4 p-4 text-white">
+    <article
+      className="overflow-hidden rounded-2xl border border-white/10
+              bg-white/5 shadow-lg transition hover:border-white/25"
+    >
+      <div className="flex h-full flex-col space-y-4 p-4 text-white">
         <div>
           <h2 className="text-2xl font-bold">{game.name}</h2>
         </div>
@@ -80,7 +89,8 @@ export default function GameCard({ game }: GameCardProps) {
             <Gamepad2 className="h-4 w-4" />
             {game.platform}
           </span>
-          <span className="flex items-center gap-1 text-white/50">
+
+          <span className="flex items-center gap-1">
             <Tag className="h-4 w-4" />
             {game.genre}
           </span>
@@ -95,7 +105,8 @@ export default function GameCard({ game }: GameCardProps) {
           type="button"
           onClick={() => void handleAddToLibrary()}
           disabled={isSubmitting}
-          className="w-full cursor-pointer rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-auto w-full cursor-pointer rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white
+          transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Adding..." : buttonText}
         </button>
