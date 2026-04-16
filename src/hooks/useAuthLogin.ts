@@ -1,28 +1,25 @@
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { auth } from "../../firebaseConfig";
+import type { AuthUser } from "../services/oAuth";
+import { subscribeToAuthState } from "../services/oAuth";
 
-/**
- * Represents the resolved authentication state.
- */
 type AuthState = {
-  user: User | null;
+  user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
 };
 
 /**
- * Subscribes to Firebase auth state and exposes a stable auth model.
+ * Subscribes to cookie-based auth state and exposes a stable auth model.
  *
  * @returns Current auth state with loading flag.
  */
 export function useAuthState(): AuthState {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
+    const unsubscribe = subscribeToAuthState((authenticatedUser) => {
+      setUser(authenticatedUser);
       setIsLoading(false);
     });
 
@@ -32,6 +29,6 @@ export function useAuthState(): AuthState {
   return {
     user,
     isLoading,
-    isAuthenticated: user !== null,
+    isAuthenticated: Boolean(user),
   };
 }

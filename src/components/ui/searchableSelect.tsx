@@ -107,7 +107,7 @@ export default function SearchableSelect({
   }
 
   return (
-    <div className="relative z-50" ref={containerReference}>
+    <div className="relative" ref={containerReference}>
       <label className="mb-2 block text-sm text-white/70">{label}</label>
 
       <div className="relative">

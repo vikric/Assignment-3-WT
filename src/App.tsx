@@ -1,10 +1,11 @@
-import LoginPage from "./pages/loginPage.tsx";
-import { ProtectedRoute } from "./routes/protectedRoute.tsx";
-import GuestRoute from "./routes/guestRoute.tsx";
-import DashboardPage from "./pages/dashboardPage.tsx";
+import LoginPage from "./pages/loginPage";
+import { ProtectedRoute } from "./routes/protectedRoute";
+import GuestRoute from "./routes/guestRoute";
+import DashboardPage from "./pages/dashboardPage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import MainLayout from "./layout/mainLayout.tsx";
-import ProfilePage from "./pages/profilePage.tsx";
+import MainLayout from "./layout/mainLayout";
+import ProfilePage from "./pages/profilePage";
+import OAuthCallbackPage from "./pages/oAuthCallbackPage";
 
 const App = () => {
   return (
@@ -13,6 +14,7 @@ const App = () => {
         <Route element={<GuestRoute />}>
           <Route path="/" element={<Navigate to="/login" replace />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/callback" element={<OAuthCallbackPage />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>

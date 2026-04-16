@@ -1,20 +1,21 @@
-// components/Header.tsx
 import { useState } from "react";
 import { logoutUser } from "../../services/oAuth";
-import { getCurrentUser } from "../../services/oAuth";
 import { useNavigate } from "react-router";
 
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const auth = getCurrentUser();
   const navigate = useNavigate();
 
-  /* console.log(auth); */
-
+  /**
+   * Logs out the active user and redirects to the login page.
+   *
+   * @returns Promise<void>
+   */
   const handleLogout = async (): Promise<void> => {
     try {
       setIsLoggingOut(true);
       await logoutUser();
+      navigate("/login");
     } catch (error) {
       console.error("Could not sign out:", error);
     } finally {
@@ -22,45 +23,56 @@ const Header = () => {
     }
   };
 
-  const handleIndexClick = async (): Promise<void> => {
+  /**
+   * Navigates to the start page.
+   *
+   * @returns Nothing.
+   */
+  const handleIndexClick = (): void => {
     navigate("/login");
   };
 
-  const handleProfileClick = async (): Promise<void> => {
+  /**
+   * Navigates to the profile page.
+   *
+   * @returns Nothing.
+   */
+  const handleProfileClick = (): void => {
     navigate("/profile");
   };
 
   return (
-    <header className="bg-gradient-to-br from-slate-700 to-purple-800 py-3 px-4">
+    <header className="bg-gradient-to-br from-slate-700 to-purple-800 px-4 py-3">
       <nav className="flex items-center justify-between">
-        <div className="flex-1 flex justify-start text-white font-semibold">
+        <div className="flex flex-1 justify-start font-semibold text-white">
           <button
             type="button"
             onClick={handleIndexClick}
-            className="hover:text-purple-200 transition-colors cursor-pointer"
+            className="cursor-pointer transition-colors hover:text-purple-200"
           >
             GameHub
           </button>
         </div>
 
-        <div className="flex items-center gap-4 text-white font-semibold ">
-          <button className="hover:text-purple-200 transition-colors cursor-pointer">My Library</button>
-          <button className="hover:text-purple-200 transition-colors cursor-pointer">Analysis</button>
+        <div className="flex items-center gap-4 font-semibold text-white">
+          <button className="cursor-pointer transition-colors hover:text-purple-200">My Library</button>
+          <button className="cursor-pointer transition-colors hover:text-purple-200">Analysis</button>
         </div>
-        <div className="flex-1 flex justify-end gap-4 text-white font-semibold ">
+
+        <div className="flex flex-1 justify-end gap-4 font-semibold text-white">
           <button
             type="button"
             onClick={handleProfileClick}
-            className="hover:text-purple-200 transition-colors cursor-pointer"
+            className="cursor-pointer transition-colors hover:text-purple-200"
           >
-            {isLoggingOut ? "Signing out..." : auth?.email}
+            {"Profile"}
           </button>
 
           <button
             type="button"
             onClick={handleLogout}
             disabled={isLoggingOut}
-            className="text-white font-semibold hover:text-purple-200 transition-colors cursor-pointer"
+            className="cursor-pointer font-semibold text-white transition-colors hover:text-purple-200"
           >
             {isLoggingOut ? "Signing out..." : "Sign Out"}
           </button>

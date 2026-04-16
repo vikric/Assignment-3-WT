@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import type { User } from "firebase/auth";
+import type { AuthUser } from "../services/oAuth";
 import { subscribeToAuthState } from "../services/oAuth";
 
 /**
- * Håller React-UI synkat med Firebase auth state.
+ * Keeps React UI synced with cookie-based auth state.
  *
- * @returns Aktuell användare eller null.
+ * @returns Current authenticated user or null.
  */
-export function useAuthUser(): User | null {
-  const [user, setUser] = useState<User | null>(null);
+export function useAuthUser(): AuthUser | null {
+  const [user, setUser] = useState<AuthUser | null>(null);
 
   useEffect(() => {
-    const unsubscribe = subscribeToAuthState((firebaseUser) => {
-      setUser(firebaseUser);
+    const unsubscribe = subscribeToAuthState((authenticatedUser) => {
+      setUser(authenticatedUser);
     });
 
     return unsubscribe;
