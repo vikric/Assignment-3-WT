@@ -1,13 +1,10 @@
-import { useEffect, useState, useCallback } from "react";
-import {
-  fetchLibrary,
-  deleteLibraryEntry,
-  updateLibraryEntry,
-} from "../services/libraryService";
+import { useEffect, useState } from "react";
+import { fetchLibrary, deleteLibraryEntry, updateLibraryEntry } from "../services/libraryService";
 import type { Library } from "../types/library";
 import type { PaginationState } from "../types/pagination";
 
 type UseLibraryFilters = {
+  searchTerm: string;
   selectedGenre: string;
   selectedPlatform: string;
   selectedPublisher: string;
@@ -24,10 +21,7 @@ type UseLibraryResult = {
   changeLimit: (limit: number) => void;
   refreshLibrary: () => Promise<void>;
   removeLibraryEntry: (libraryId: number) => Promise<void>;
-  updateEntryStatus: (
-    libraryId: number,
-    status: Library["status"],
-  ) => Promise<void>;
+  updateEntryStatus: (libraryId: number, status: Library["status"]) => Promise<void>;
   updateEntryRating: (libraryId: number, rating: number | null) => Promise<void>;
 };
 
@@ -38,6 +32,7 @@ type UseLibraryResult = {
  * @returns Library data, pagination state and actions.
  */
 export function useLibrary({
+  searchTerm,
   selectedGenre,
   selectedPlatform,
   selectedPublisher,
@@ -59,23 +54,21 @@ export function useLibrary({
    *
    * @returns Promise that resolves when loading is complete.
    */
-  const loadLibrary = useCallback(async (): Promise<void> => {
+  async function loadLibrary(): Promise<void> {
     try {
       setIsLoading(true);
       setErrorMessage("");
 
-      const genreFilter =
-        selectedGenre === "All Genres" ? undefined : selectedGenre;
-      const platformFilter =
-        selectedPlatform === "All Platforms" ? undefined : selectedPlatform;
-      const publisherFilter =
-        selectedPublisher === "All Publishers"
-          ? undefined
-          : selectedPublisher;
+      const trimmedSearchTerm = searchTerm.trim();
+      const nameFilter = trimmedSearchTerm === "" ? undefined : trimmedSearchTerm;
+      const genreFilter = selectedGenre === "All Genres" ? undefined : selectedGenre;
+      const platformFilter = selectedPlatform === "All Platforms" ? undefined : selectedPlatform;
+      const publisherFilter = selectedPublisher === "All Publishers" ? undefined : selectedPublisher;
 
       const result = await fetchLibrary({
         page: pagination.page,
         limit: pagination.limit,
+        name: nameFilter,
         genre: genreFilter,
         platform: platformFilter,
         publisher: publisherFilter,
@@ -89,17 +82,11 @@ export function useLibrary({
     } finally {
       setIsLoading(false);
     }
-  }, [
-    pagination.page,
-    pagination.limit,
-    selectedGenre,
-    selectedPlatform,
-    selectedPublisher,
-  ]);
+  }
 
   useEffect(() => {
     void loadLibrary();
-  }, [loadLibrary]);
+  }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
 
   /**
    * Navigates to a specific page.
@@ -186,10 +173,7 @@ export function useLibrary({
    * @param libraryId - Library entry id.
    * @param status - New status.
    */
-  async function updateEntryStatus(
-    libraryId: number,
-    status: Library["status"],
-  ): Promise<void> {
+  async function updateEntryStatus(libraryId: number, status: Library["status"]): Promise<void> {
     try {
       await updateLibraryEntry(libraryId, { status });
       await loadLibrary();
@@ -205,10 +189,7 @@ export function useLibrary({
    * @param libraryId - Library entry id.
    * @param rating - New rating or null.
    */
-  async function updateEntryRating(
-    libraryId: number,
-    rating: number | null,
-  ): Promise<void> {
+  async function updateEntryRating(libraryId: number, rating: number | null): Promise<void> {
     try {
       await updateLibraryEntry(libraryId, { rating });
       await loadLibrary();

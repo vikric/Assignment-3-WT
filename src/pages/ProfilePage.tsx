@@ -1,4 +1,5 @@
 import { useAuthUser } from "../hooks/useAuthUser";
+
 import { logoutUser } from "../services/oAuth";
 import { useNavigate } from "react-router";
 
@@ -15,7 +16,7 @@ export default function ProfilePage() {
   const shortUsername = usernamePart.charAt(0).toUpperCase() + usernamePart.slice(1);
 
   const role = currentUser?.role ?? "";
-  const capitalizedRole  = role.charAt(0).toUpperCase() + role.slice(1)
+  const capitalizedRole = role.charAt(0).toUpperCase() + role.slice(1);
 
   /**
    * Logs out the current user and redirects to the login page.

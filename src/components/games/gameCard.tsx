@@ -1,6 +1,5 @@
 import type { Game } from "../../types/game";
 import { useState } from "react";
-import { useAuthUser } from "../../hooks/useAuthUser";
 import { CalendarDays, Tag, Gamepad2 } from "lucide-react";
 
 type GameCardProps = {
@@ -14,8 +13,6 @@ type GameCardProps = {
  * @returns A styled game card component.
  */
 export default function GameCard({ game }: GameCardProps) {
-  useAuthUser();
-
   const API_BASE_URL = import.meta.env.VITE_API_URL;
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [buttonText, setButtonText] = useState<string>("+ Add to Library");

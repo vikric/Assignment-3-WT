@@ -4,16 +4,16 @@ import GameFilters from "../components/games/gameFilters";
 import Pagination from "../components/ui/pagination";
 import { useGameFilterOptions } from "../hooks/useGameFilterOptions";
 import { useGames } from "../hooks/useGames";
+
 import "./dashboard.css";
 
 /**
- * Renders the dashboard page and displays paginated games.
+ * Renders the dashboard page with available games and filters.
  *
- * Genre, platform and publisher filtering is done by the API.
- *
- * @returns The dashboard page component.
+ * @returns Dashboard page component.
  */
 export default function DashboardPage() {
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
   const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
@@ -28,10 +28,22 @@ export default function DashboardPage() {
 
   const { games, pagination, isLoading, errorMessage, goToPage, goToNextPage, goToPreviousPage, changeLimit } =
     useGames({
+      searchTerm,
       selectedGenre,
       selectedPlatform,
       selectedPublisher,
     });
+
+  /**
+   * Updates the name search term and resets pagination to page one.
+   *
+   * @param value - Search input value.
+   * @returns Nothing.
+   */
+  function handleSearchTermChange(value: string): void {
+    setSearchTerm(value);
+    goToPage(1);
+  }
 
   /**
    * Updates the selected genre and resets pagination to page one.
@@ -77,6 +89,7 @@ export default function DashboardPage() {
         </header>
 
         <GameFilters
+          searchTerm={searchTerm}
           selectedGenre={selectedGenre}
           selectedPlatform={selectedPlatform}
           selectedPublisher={selectedPublisher}
@@ -84,6 +97,7 @@ export default function DashboardPage() {
           platforms={platforms}
           publishers={publishers}
           limit={pagination.limit}
+          onSearchTermChange={handleSearchTermChange}
           onGenreChange={handleGenreChange}
           onPlatformChange={handlePlatformChange}
           onPublisherChange={handlePublisherChange}

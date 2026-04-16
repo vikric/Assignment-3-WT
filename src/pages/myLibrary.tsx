@@ -13,11 +13,10 @@ import "./dashboard.css";
  * @returns The library page component.
  */
 export default function MyLibraryPage() {
+  const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
-  const [selectedPlatform, setSelectedPlatform] =
-    useState<string>("All Platforms");
-  const [selectedPublisher, setSelectedPublisher] =
-    useState<string>("All Publishers");
+  const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
+  const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
 
   const {
     genres,
@@ -40,10 +39,22 @@ export default function MyLibraryPage() {
     updateEntryStatus,
     updateEntryRating,
   } = useLibrary({
+    searchTerm,
     selectedGenre,
     selectedPlatform,
     selectedPublisher,
   });
+
+  /**
+   * Updates the name search term and resets pagination to page one.
+   *
+   * @param value - Search input value.
+   * @returns Nothing.
+   */
+  function handleSearchTermChange(value: string): void {
+    setSearchTerm(value);
+    goToPage(1);
+  }
 
   /**
    * Updates the selected genre and resets pagination to page one.
@@ -84,12 +95,12 @@ export default function MyLibraryPage() {
         <header className="space-y-2">
           <h1 className="text-5xl font-bold tracking-tight">My Library</h1>
           <p className="text-lg text-white/65">
-            Page {pagination.page} of {pagination.totalPages} · total{" "}
-            {pagination.totalEntries} games
+            Page {pagination.page} of {pagination.totalPages} · total {pagination.totalEntries} games
           </p>
         </header>
 
         <GameFilters
+          searchTerm={searchTerm}
           selectedGenre={selectedGenre}
           selectedPlatform={selectedPlatform}
           selectedPublisher={selectedPublisher}
@@ -97,15 +108,14 @@ export default function MyLibraryPage() {
           platforms={platforms}
           publishers={publishers}
           limit={pagination.limit}
+          onSearchTermChange={handleSearchTermChange}
           onGenreChange={handleGenreChange}
           onPlatformChange={handlePlatformChange}
           onPublisherChange={handlePublisherChange}
           onLimitChange={changeLimit}
         />
 
-        {isLoadingFilterOptions ? (
-          <p className="text-white/70">Loading filter options...</p>
-        ) : null}
+        {isLoadingFilterOptions ? <p className="text-white/70">Loading filter options...</p> : null}
 
         {filterOptionsErrorMessage ? (
           <div className="rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-red-200">
@@ -116,9 +126,7 @@ export default function MyLibraryPage() {
         {isLoading ? <p className="text-white/70">Loading library...</p> : null}
 
         {errorMessage ? (
-          <div className="rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-red-200">
-            {errorMessage}
-          </div>
+          <div className="rounded-xl border border-red-400/20 bg-red-500/10 p-4 text-red-200">{errorMessage}</div>
         ) : null}
 
         {!isLoading && !errorMessage ? (

@@ -4,6 +4,7 @@ import type { Game } from "../types/game";
 import type { PaginationState } from "../types/pagination";
 
 type UseGamesFilters = {
+  searchTerm: string;
   selectedGenre: string;
   selectedPlatform: string;
   selectedPublisher: string;
@@ -23,13 +24,18 @@ type UseGamesResult = {
 /**
  * Handles game fetching and pagination state.
  *
- * Genre, platform and publisher filters are sent to the API so filtering
+ * Genre, platform, publisher and name filters are sent to the API so filtering
  * is applied to the full dataset before pagination.
  *
  * @param filters - Selected filter values from the UI.
  * @returns Games, pagination state, loading state, error state and pagination actions.
  */
-export function useGames({ selectedGenre, selectedPlatform, selectedPublisher }: UseGamesFilters): UseGamesResult {
+export function useGames({
+  searchTerm,
+  selectedGenre,
+  selectedPlatform,
+  selectedPublisher,
+}: UseGamesFilters): UseGamesResult {
   const [games, setGames] = useState<Game[]>([]);
   const [pagination, setPagination] = useState<PaginationState>({
     totalEntries: 0,
@@ -55,6 +61,8 @@ export function useGames({ selectedGenre, selectedPlatform, selectedPublisher }:
         setIsLoading(true);
         setErrorMessage("");
 
+        const trimmedSearchTerm = searchTerm.trim();
+        const nameFilter = trimmedSearchTerm === "" ? undefined : trimmedSearchTerm;
         const genreFilter = selectedGenre === "All Genres" ? undefined : selectedGenre;
         const platformFilter = selectedPlatform === "All Platforms" ? undefined : selectedPlatform;
         const publisherFilter = selectedPublisher === "All Publishers" ? undefined : selectedPublisher;
@@ -62,6 +70,7 @@ export function useGames({ selectedGenre, selectedPlatform, selectedPublisher }:
         const result = await fetchGames({
           page: pagination.page,
           limit: pagination.limit,
+          name: nameFilter,
           genre: genreFilter,
           platform: platformFilter,
           publisher: publisherFilter,
@@ -91,7 +100,7 @@ export function useGames({ selectedGenre, selectedPlatform, selectedPublisher }:
     return () => {
       isMounted = false;
     };
-  }, [pagination.page, pagination.limit, selectedGenre, selectedPlatform, selectedPublisher]);
+  }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
 
   /**
    * Navigates to a specific page.

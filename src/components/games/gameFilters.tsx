@@ -2,6 +2,7 @@ import type { ChangeEvent } from "react";
 import SearchableSelect from "../ui/searchableSelect";
 
 type GameFiltersProps = {
+  searchTerm: string;
   selectedGenre: string;
   selectedPlatform: string;
   selectedPublisher: string;
@@ -9,6 +10,7 @@ type GameFiltersProps = {
   platforms: string[];
   publishers: string[];
   limit: number;
+  onSearchTermChange: (value: string) => void;
   onGenreChange: (value: string) => void;
   onPlatformChange: (value: string) => void;
   onPublisherChange: (value: string) => void;
@@ -22,6 +24,7 @@ type GameFiltersProps = {
  * @returns Filter form component.
  */
 export default function GameFilters({
+  searchTerm,
   selectedGenre,
   selectedPlatform,
   selectedPublisher,
@@ -29,11 +32,22 @@ export default function GameFilters({
   platforms,
   publishers,
   limit,
+  onSearchTermChange,
   onGenreChange,
   onPlatformChange,
   onPublisherChange,
   onLimitChange,
 }: GameFiltersProps) {
+  /**
+   * Handles search input changes.
+   *
+   * @param event - Input change event.
+   * @returns Nothing.
+   */
+  function handleSearchChange(event: ChangeEvent<HTMLInputElement>): void {
+    onSearchTermChange(event.target.value);
+  }
+
   /**
    * Handles page size selection.
    *
@@ -46,7 +60,22 @@ export default function GameFilters({
 
   return (
     <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
+        <div>
+          <label htmlFor="game-name-search" className="mb-2 block text-sm text-white/70">
+            Search by name
+          </label>
+
+          <input
+            id="game-name-search"
+            type="text"
+            value={searchTerm}
+            onChange={handleSearchChange}
+            placeholder="Search game name..."
+            className="w-full rounded-xl border border-white/10 bg-white/15 px-4 py-3 text-white placeholder:text-white/40 outline-none"
+          />
+        </div>
+
         <SearchableSelect
           label="Genre"
           options={genres}

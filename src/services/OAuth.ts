@@ -9,6 +9,9 @@ export type AuthUser = {
 
 type AuthStateCallback = (user: AuthUser | null) => void;
 
+let cachedUser: AuthUser | null = null;
+let fetchPromise: Promise<void> | null = null;
+const subscribers = new Set<AuthStateCallback>();
 /**
  * Starts GitHub OAuth by redirecting the browser to the API backend.
  *
@@ -45,6 +48,24 @@ export async function fetchCurrentUser(): Promise<AuthUser | null> {
   return result.user ?? null;
 }
 
+async function refreshAuthState(): Promise<void> {
+  if (fetchPromise) return fetchPromise;
+
+  fetchPromise = (async () => {
+    try {
+      cachedUser = await fetchCurrentUser();
+    } catch (error) {
+      console.error("Could not refresh auth state:", error);
+      cachedUser = null;
+    } finally {
+      fetchPromise = null;
+    }
+    subscribers.forEach((cb) => cb(cachedUser));
+  })();
+
+  return fetchPromise;
+}
+
 /**
  * Logs out the active user and clears the auth cookie on the server.
  *
@@ -68,30 +89,29 @@ export async function logoutUser(): Promise<void> {
  * @returns Cleanup function.
  */
 export function subscribeToAuthState(callback: AuthStateCallback): () => void {
-  const handleAuthChange = async (): Promise<void> => {
-    try {
-      const user = await fetchCurrentUser();
-      callback(user);
-    } catch (error) {
-      console.error("Could not refresh auth state:", error);
-      callback(null);
-    }
-  };
+  subscribers.add(callback);
 
-  void handleAuthChange();
-
-  window.addEventListener("auth-change", handleAuthChange);
+  if (fetchPromise) {
+    // A fetch is already in flight — callback will be called when it resolves
+  } else if (cachedUser !== null) {
+    // Deliver cached value synchronously on next tick
+    Promise.resolve().then(() => callback(cachedUser));
+  } else {
+    void refreshAuthState();
+  }
 
   return () => {
-    window.removeEventListener("auth-change", handleAuthChange);
+    subscribers.delete(callback);
   };
 }
 
 /**
- * Emits a custom browser event so hooks can react to auth changes.
+ * Emits a custom browser event so hooks can react to auth changes (e.g. after logout).
  *
  * @returns Nothing.
  */
 export function notifyAuthChange(): void {
-  window.dispatchEvent(new Event("auth-change"));
+  cachedUser = null;
+  fetchPromise = null;
+  void refreshAuthState();
 }

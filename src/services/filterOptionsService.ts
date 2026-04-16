@@ -40,9 +40,7 @@ async function fetchNamesFromEndpoint(endpoint: string): Promise<string[]> {
   }
 
   const result: PaginatedNamedResponse = await response.json();
-  if (endpoint === "publishers") {
-    console.log(result);
-  }
+
   return result.data.map((item) => item.name).sort((firstName, secondName) => firstName.localeCompare(secondName));
 }
 

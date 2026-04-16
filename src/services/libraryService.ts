@@ -7,6 +7,7 @@ const LIBRARY_API_URL = `${import.meta.env.VITE_API_URL}/library`;
 export type FetchLibraryParams = {
   page?: number;
   limit?: number;
+  name?: string;
   genre?: string;
   platform?: string;
   publisher?: string;
@@ -31,11 +32,12 @@ function appendQueryParam(url: URL, key: string, value?: string | number): void 
  * @param params - Query parameters for pagination and filtering.
  * @returns Full request URL.
  */
-function buildLibraryUrl({ page = 1, limit = 12, genre, platform, publisher }: FetchLibraryParams): string {
+function buildLibraryUrl({ page = 1, limit = 12, name, genre, platform, publisher }: FetchLibraryParams): string {
   const url = new URL(LIBRARY_API_URL);
 
   appendQueryParam(url, "page", page);
   appendQueryParam(url, "limit", limit);
+  appendQueryParam(url, "name", name);
   appendQueryParam(url, "genre", genre);
   appendQueryParam(url, "platform", platform);
   appendQueryParam(url, "publisher", publisher);
