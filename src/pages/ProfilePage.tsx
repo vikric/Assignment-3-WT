@@ -1,7 +1,6 @@
-import { useAuthUser } from "../hooks/useAuthUser";
-
 import { logoutUser } from "../services/oAuth";
 import { useNavigate } from "react-router";
+import { useAuth } from "../hooks/useAuth";
 
 /**
  * Renders a basic profile page using the API-issued JWT payload.
@@ -9,9 +8,10 @@ import { useNavigate } from "react-router";
  * @returns React component.
  */
 export default function ProfilePage() {
-  const currentUser = useAuthUser();
+  const authState = useAuth();
   const navigate = useNavigate();
 
+  const currentUser = authState.user;
   const usernamePart = currentUser?.username?.split("_")[0] ?? "";
   const shortUsername = usernamePart.charAt(0).toUpperCase() + usernamePart.slice(1);
 

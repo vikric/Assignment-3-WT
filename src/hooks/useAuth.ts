@@ -13,7 +13,7 @@ type AuthState = {
  *
  * @returns Current auth state with loading flag.
  */
-export function useAuthState(): AuthState {
+export function useAuth(): AuthState {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 

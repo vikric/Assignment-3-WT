@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchLibrary, deleteLibraryEntry, updateLibraryEntry } from "../services/libraryService";
 import type { Library } from "../types/library";
-import type { PaginationState } from "../types/pagination";
+import type { PaginationState } from "../types/pagination.types";
 
 type UseLibraryFilters = {
   searchTerm: string;

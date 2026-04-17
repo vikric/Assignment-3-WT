@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchGames } from "../services/gameService";
 import type { Game } from "../types/game";
-import type { PaginationState } from "../types/pagination";
+import type { PaginationState } from "../types/pagination.types";
 
 type UseGamesFilters = {
   searchTerm: string;

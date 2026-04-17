@@ -1,7 +1,7 @@
 import { useState } from "react";
 import GameCard from "../components/games/gameCard";
 import GameFilters from "../components/games/gameFilters";
-import Pagination from "../components/ui/pagination";
+import Pagination from "../components/ui/paginationControls";
 import { useGameFilterOptions } from "../hooks/useGameFilterOptions";
 import { useGames } from "../hooks/useGames";
 

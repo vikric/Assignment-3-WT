@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { logoutUser } from "../../services/oAuth";
 import { useNavigate } from "react-router";
-import { useAuthUser } from "../../hooks/useAuthUser";
+import { useAuth } from "../../hooks/useAuth";
 
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const navigate = useNavigate();
+  const authState = useAuth();
+  const currentUser = authState.user?.username;
 
-  const currentUser = useAuthUser();
-
-  const usernamePart = currentUser?.username?.split("_")[0] ?? "";
+  const usernamePart = currentUser?.split("_")[0] ?? "";
   const shortUsername = usernamePart.charAt(0).toUpperCase() + usernamePart.slice(1);
 
   /**
@@ -82,7 +82,7 @@ const Header = () => {
             className="cursor-pointer transition-colors hover:text-purple-200"
           >
             {/* {"Profile"} */}
-            {currentUser?.username ? shortUsername : "Profile"}
+            {currentUser ? shortUsername : "Profile"}
           </button>
 
           <button

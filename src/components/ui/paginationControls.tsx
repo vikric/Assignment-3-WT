@@ -1,4 +1,4 @@
-import type { PaginationState } from "../../types/pagination";
+import type { PaginationState } from "../../types/pagination.types";
 import { getVisiblePageNumbers } from "../../utils/pagination";
 
 type PaginationProps = {

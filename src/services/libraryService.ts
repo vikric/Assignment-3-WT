@@ -1,5 +1,5 @@
 import type { Library } from "../types/library";
-import type { PaginationState } from "../types/pagination";
+import type { PaginationState } from "../types/pagination.types";
 import { logoutUser } from "./oAuth";
 
 const LIBRARY_API_URL = `${import.meta.env.VITE_API_URL}/library`;

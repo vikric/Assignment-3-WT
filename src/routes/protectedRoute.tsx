@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuthState } from "../hooks/useAuthLogin";
+import { useAuth } from "../hooks/useAuth";
 
 /**
  * Only allows access for authenticated users.
@@ -9,7 +9,7 @@ import { useAuthState } from "../hooks/useAuthLogin";
  * @returns Protected content or redirect.
  */
 export function ProtectedRoute() {
-  const { isAuthenticated, isLoading } = useAuthState();
+  const { isAuthenticated, isLoading } = useAuth();
 
   if (isLoading) {
     return <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-purple-800"></div>;

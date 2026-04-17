@@ -1,4 +1,4 @@
-import type { PaginatedGamesResponse } from "../types/pagination";
+import type { PaginatedGamesResponse } from "../types/pagination.types";
 import { logoutUser } from "./oAuth";
 
 const GAMES_API_URL = import.meta.env.VITE_API_URL + "/games";
@@ -20,14 +20,7 @@ function appendQueryParam(url: URL, key: string, value?: string | number): void 
   url.searchParams.set(key, String(value));
 }
 
-function buildGamesUrl({
-  page = 1,
-  limit = 12,
-  name,
-  genre,
-  platform,
-  publisher,
-}: FetchGamesParams): string {
+function buildGamesUrl({ page = 1, limit = 12, name, genre, platform, publisher }: FetchGamesParams): string {
   const url = new URL(GAMES_API_URL);
 
   appendQueryParam(url, "page", page);
