@@ -2,12 +2,12 @@ import LoginPage from "./pages/loginPage";
 import { ProtectedRoute } from "./routes/protectedRoute";
 import GuestRoute from "./routes/guestRoute";
 import DashboardPage from "./pages/dashboardPage";
+import AnalysisPage from "./pages/analysisPage";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import MainLayout from "./layout/mainLayout";
 import ProfilePage from "./pages/profilePage";
 import OAuthCallbackPage from "./pages/oAuthCallbackPage";
 import MyLibraryPage from "./pages/myLibrary";
-import AnalysisPage from "./pages/analysisPage";
 
 const App = () => {
   return (

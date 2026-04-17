@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { fetchCurrentUser, notifyAuthChange } from "../services/oAuth";
+import { fetchCurrentUser, notifyAuthChange } from "../services/OAuth";
 
 /**
  * Handles the OAuth callback redirect from the backend.

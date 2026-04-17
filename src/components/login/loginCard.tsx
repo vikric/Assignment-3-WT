@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signInWithGithub } from "../../services/oAuth";
+import { signInWithGithub } from "../../services/OAuth";
 
 /**
  * Login card for OAuth-based sign-in.

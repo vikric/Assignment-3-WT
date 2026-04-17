@@ -1,5 +1,5 @@
 import type { PaginatedGamesResponse } from "../types/pagination.types";
-import { logoutUser } from "./oAuth";
+import { logoutUser } from "./OAuth";
 
 const GAMES_API_URL = import.meta.env.VITE_API_URL + "/games";
 

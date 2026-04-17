@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { logoutUser } from "../../services/oAuth";
+import { logoutUser } from "../../services/OAuth";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 

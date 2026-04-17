@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import type { AuthUser } from "../services/oAuth";
-import { subscribeToAuthState } from "../services/oAuth";
+import { type AuthUser, subscribeToAuthState } from "../services/OAuth";
 
 type AuthState = {
   user: AuthUser | null;

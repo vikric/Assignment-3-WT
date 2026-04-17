@@ -1,6 +1,5 @@
 import type { ChangeEvent } from "react";
 import SearchableSelect from "../ui/searchableSelect";
-
 type GameFiltersProps = {
   searchTerm: string;
   selectedGenre: string;
@@ -106,6 +105,7 @@ export default function GameFilters({
         <div>
           <label className="mb-2 block text-sm text-white/70">Results per page</label>
           <select
+          
             value={limit}
             onChange={handleLimitSelect}
             className="w-full rounded-xl border border-white/10 bg-white/15 px-4 py-3 text-white outline-none"
