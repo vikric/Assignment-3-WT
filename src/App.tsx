@@ -7,6 +7,7 @@ import MainLayout from "./layout/mainLayout";
 import ProfilePage from "./pages/profilePage";
 import OAuthCallbackPage from "./pages/oAuthCallbackPage";
 import MyLibraryPage from "./pages/myLibrary";
+import AnalysisPage from "./pages/analysisPage";
 
 const App = () => {
   return (
@@ -22,6 +23,7 @@ const App = () => {
           <Route element={<MainLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/mylibrary" element={<MyLibraryPage />} />
+            <Route path="/analysis" element={<AnalysisPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
         </Route>

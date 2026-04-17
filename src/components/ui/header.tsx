@@ -51,6 +51,10 @@ const Header = () => {
     navigate("/mylibrary");
   };
 
+  const handleAnalysisClick = (): void => {
+    navigate("/analysis");
+  };
+
   return (
     <header className="bg-gradient-to-br from-slate-700 to-purple-800 px-4 py-3">
       <nav className="flex items-center justify-between">
@@ -72,7 +76,13 @@ const Header = () => {
           >
             {"My Library"}
           </button>
-          <button className="cursor-pointer transition-colors hover:text-purple-200">Analysis</button>
+          <button
+            type="button"
+            onClick={handleAnalysisClick}
+            className="cursor-pointer transition-colors hover:text-purple-200"
+          >
+            {"Analysis"}
+          </button>
         </div>
 
         <div className="flex flex-1 justify-end gap-4 font-semibold text-white">
@@ -81,7 +91,6 @@ const Header = () => {
             onClick={handleProfileClick}
             className="cursor-pointer transition-colors hover:text-purple-200"
           >
-            {/* {"Profile"} */}
             {currentUser ? shortUsername : "Profile"}
           </button>
 
