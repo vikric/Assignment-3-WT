@@ -1,33 +1,38 @@
-import LoginPage from "./pages/loginPage";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import { ProtectedRoute } from "./routes/protectedRoute";
 import GuestRoute from "./routes/guestRoute";
-import DashboardPage from "./pages/dashboardPage";
-import AnalysisPage from "./pages/analysisPage";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import MainLayout from "./layout/mainLayout";
-import ProfilePage from "./pages/profilePage";
-import OAuthCallbackPage from "./pages/oAuthCallbackPage";
-import MyLibraryPage from "./pages/myLibrary";
+
+const LoginPage = lazy(() => import("./pages/loginPage"));
+const OAuthCallbackPage = lazy(() => import("./pages/oAuthCallbackPage"));
+const DashboardPage = lazy(() => import("./pages/dashboardPage"));
+const MyLibraryPage = lazy(() => import("./pages/myLibrary"));
+const AnalysisPage = lazy(() => import("./pages/analysisPage"));
+const ProfilePage = lazy(() => import("./pages/profilePage"));
 
 const App = () => {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<GuestRoute />}>
-          <Route path="/" element={<Navigate to="/login" replace />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/auth/callback" element={<OAuthCallbackPage />} />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<MainLayout />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/mylibrary" element={<MyLibraryPage />} />
-            <Route path="/analysis" element={<AnalysisPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+      <Suspense fallback={<MainLayout />}>
+        <Routes>
+          <Route element={<GuestRoute />}>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/auth/callback" element={<OAuthCallbackPage />} />
           </Route>
-        </Route>
-      </Routes>
+
+          <Route element={<ProtectedRoute />}>
+            <Route element={<MainLayout />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/mylibrary" element={<MyLibraryPage />} />
+              <Route path="/analysis" element={<AnalysisPage />} />
+
+              <Route path="/profile" element={<ProfilePage />} />
+            </Route>
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

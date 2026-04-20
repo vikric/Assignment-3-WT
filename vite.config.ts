@@ -8,4 +8,7 @@ export default defineConfig({
   server: {
     port: 3005,
   },
+  preview: {
+    port: 3005, // npm run preview
+  },
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchLibrary, deleteLibraryEntry, updateLibraryEntry } from "../services/libraryService";
 import type { Library } from "../types/library";
 import type { PaginationState } from "../types/pagination.types";
@@ -54,7 +54,7 @@ export function useLibrary({
    *
    * @returns Promise that resolves when loading is complete.
    */
-  async function loadLibrary(): Promise<void> {
+  const loadLibrary = useCallback(async (): Promise<void> => {
     try {
       setIsLoading(true);
       setErrorMessage("");
@@ -82,11 +82,17 @@ export function useLibrary({
     } finally {
       setIsLoading(false);
     }
-  }
+  }, [pagination.limit, pagination.page, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
 
   useEffect(() => {
-    void loadLibrary();
-  }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
+    const timeoutId = setTimeout(() => {
+      void loadLibrary();
+    }, 0);
+
+    return () => {
+      clearTimeout(timeoutId);
+    };
+  }, [loadLibrary]);
 
   /**
    * Navigates to a specific page.

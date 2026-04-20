@@ -101,11 +101,11 @@ export function useGameSalesAnalysis({
 
   useEffect(() => {
     if (selectedYear === null) {
-      setSalesByGenre([]);
       return;
     }
 
     let isMounted = true;
+    const year = selectedYear
 
     /**
      * Loads genre drill-down data for the selected year.
@@ -117,7 +117,7 @@ export function useGameSalesAnalysis({
         setIsLoadingBreakdown(true);
         setErrorMessage("");
 
-        const result = await fetchSalesByGenre(selectedYear, normalizedFilters);
+        const result = await fetchSalesByGenre(year, normalizedFilters);
 
         if (!isMounted) {
           return;
