@@ -1,0 +1,11 @@
+# wt/docker-compose.yml
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wt_frontend
+    ports:
+      - "3005:80"
+    restart: always
