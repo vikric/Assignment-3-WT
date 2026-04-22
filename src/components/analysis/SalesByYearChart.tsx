@@ -12,11 +12,10 @@ type CustomBarShapeProps = {
   y?: number;
   width?: number;
   height?: number;
-  payload?: SalesByYearPoint;
-};
+  payload?: SalesByYearPoint;};
 
 function renderBarShape(props: CustomBarShapeProps, selectedYear: number | null, onYearSelect: (year: number) => void) {
-  const { x = 0, y = 0, width = 0, height = 0, payload } = props;
+  const { x = 0, y = 0, width = 0, height = 0, payload, radius = [8, 8, 0, 0],} = props;
 
   if (!payload) {
     return null;
@@ -33,6 +32,7 @@ function renderBarShape(props: CustomBarShapeProps, selectedYear: number | null,
       height={height}
       fill={fill}
       cursor="pointer"
+      radius={radius}
       onClick={() => onYearSelect(payload.year)}
     />
   );
@@ -57,7 +57,7 @@ export default function SalesByYearChart({ data, selectedYear, onYearSelect }: S
       <ResponsiveContainer width="100%" height={360}>
         <BarChart data={data} margin={{ top: 16, right: 16, left: 8, bottom: 16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.12)" />
-          <XAxis dataKey="year" stroke="#FFF" />
+          <XAxis dataKey="year" stroke="#FFF" interval={1}/>
           <YAxis stroke="#FFF" unit="M" />
           <Tooltip
             cursor={false}

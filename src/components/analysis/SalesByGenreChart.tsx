@@ -5,6 +5,7 @@ type SalesByGenreChartProps = {
   data: SalesByGenrePoint[];
 };
 
+
 /**
  * Renders the drill-down chart for global sales grouped by genre.
  *

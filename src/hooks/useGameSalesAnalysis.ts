@@ -60,23 +60,14 @@ export function useGameSalesAnalysis({
         setErrorMessage("");
 
         const result = await fetchSalesByYear(normalizedFilters);
+        console.log(result)
 
         if (!isMounted) {
           return;
         }
 
         setSalesByYear(result.data);
-        setSelectedYear((currentYear) => {
-          if (result.data.length === 0) {
-            return null;
-          }
 
-          if (currentYear && result.data.some((entry) => entry.year === currentYear)) {
-            return currentYear;
-          }
-
-          return result.data[result.data.length - 1].year;
-        });
       } catch (error) {
         console.error("Could not load yearly sales analysis:", error);
 
@@ -116,7 +107,6 @@ export function useGameSalesAnalysis({
       try {
         setIsLoadingBreakdown(true);
         setErrorMessage("");
-
         const result = await fetchSalesByGenre(year, normalizedFilters);
 
         if (!isMounted) {

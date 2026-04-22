@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { signInWithGithub } from "../../services/OAuth";
+import gameIcon from "../../assets/GameIcon.png";
 
 /**
  * Login card for OAuth-based sign-in.
@@ -23,10 +24,18 @@ export default function LoginCard() {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-white/20 bg-white/15 p-8 text-center">
-      <img src="/pictures/GameIcon.png" alt="GameHub logo" width={150} className="mx-auto p-0" />
-
+      <img
+        src={gameIcon}
+        alt="GameHub logo"
+        width={150}
+        loading="eager"
+        fetchPriority="high"
+        className="mx-auto p-0"
+      />
       <h1 className="mb-2 text-3xl font-bold text-white">GameHub</h1>
-      <p className="mb-6 text-white/80">Sign in to access your gaming library</p>
+      <p className="mb-6 text-white/80">
+        Sign in to access your gaming library
+      </p>
 
       <div className="my-4 h-px bg-white/20" />
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { logoutUser } from "../../services/OAuth";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
+import gameIcon from "../../assets/GameIcon.png";
 
 const Header = () => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -62,9 +63,14 @@ const Header = () => {
           <button
             type="button"
             onClick={handleIndexClick}
-            className="cursor-pointer transition-colors hover:text-purple-200"
-          >
-            GameHub
+            className="cursor-pointer transition-colors hover:text-purple-200">
+            <img
+              src={gameIcon}
+              alt="GameHub logo"
+              width={55}
+              loading="eager"
+              fetchPriority="high"
+            />
           </button>
         </div>
 

@@ -29,15 +29,12 @@ export default function AnalysisPage() {
       selectedPlatform,
       selectedPublisher,
     });
-
   return (
     <section className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-8 text-white">
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="space-y-2">
           <h1 className="text-5xl font-bold tracking-tight">Analysis</h1>
-          <p className="text-lg text-white/65">
-            Explore aggregated sales data across the entire catalogue without rendering all raw rows in one chart.
-          </p>
+
         </header>
 
         <AnalysisFilters
@@ -108,7 +105,7 @@ export default function AnalysisPage() {
           {selectedYear !== null && isLoadingBreakdown ? (
             <p className="text-white/70">Loading genre breakdown...</p>
           ) : null}
-
+             
           {selectedYear !== null && !isLoadingBreakdown && salesByGenre.length === 0 ? (
             <div className="rounded-2xl border border-white/10 bg-white/5 p-8 text-white/70">
               No genre breakdown matched the selected year and filters.

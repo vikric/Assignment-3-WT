@@ -70,5 +70,6 @@ export async function fetchSalesByYear(filters: AnalysisFilters = {}): Promise<S
  */
 export async function fetchSalesByGenre(year: number, filters: AnalysisFilters = {}): Promise<SalesByGenreResponse> {
   const url = buildSalesByGenreUrl(year, filters);
+
   return fetchJson<SalesByGenreResponse>(url);
 }
