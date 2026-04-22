@@ -29,12 +29,12 @@ export default function AnalysisPage() {
       selectedPlatform,
       selectedPublisher,
     });
+
   return (
     <section className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-8 text-white">
       <div className="mx-auto max-w-7xl space-y-8">
         <header className="space-y-2">
           <h1 className="text-5xl font-bold tracking-tight">Analysis</h1>
-
         </header>
 
         <AnalysisFilters

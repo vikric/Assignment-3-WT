@@ -57,7 +57,7 @@ const Header = () => {
   };
 
   return (
-    <header className="bg-gradient-to-br from-slate-700 to-purple-800 px-4 py-3">
+    <header className="bg-linear-to-br from-slate-700 to-purple-800 px-4 py-3">
       <nav className="flex items-center justify-between">
         <div className="flex flex-1 justify-start font-semibold text-white">
           <button

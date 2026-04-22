@@ -12,7 +12,8 @@ type CustomBarShapeProps = {
   y?: number;
   width?: number;
   height?: number;
-  payload?: SalesByYearPoint;};
+  payload?: SalesByYearPoint;
+  radius?: number | [number, number, number, number]};
 
 function renderBarShape(props: CustomBarShapeProps, selectedYear: number | null, onYearSelect: (year: number) => void) {
   const { x = 0, y = 0, width = 0, height = 0, payload, radius = [8, 8, 0, 0],} = props;
