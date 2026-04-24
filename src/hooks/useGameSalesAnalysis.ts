@@ -5,6 +5,7 @@ import {
   fetchTopGamesByGlobalSales,
   fetchTopGamesByUserRating,
 } from "../services/analysisService";
+
 import type {
   SalesByGenrePoint,
   SalesByYearPoint,
@@ -45,8 +46,12 @@ export function useGameSalesAnalysis({
 }: UseGameSalesAnalysisFilters): UseGameSalesAnalysisResult {
   const [salesByYear, setSalesByYear] = useState<SalesByYearPoint[]>([]);
   const [salesByGenre, setSalesByGenre] = useState<SalesByGenrePoint[]>([]);
-  const [topGamesByGlobalSales, setTopGamesByGlobalSales] = useState<TopGameByGlobalSales[]>([]);
-  const [topGamesByUserRating, setTopGamesByUserRating] = useState<TopGameByUserRating[]>([]);
+  const [topGamesByGlobalSales, setTopGamesByGlobalSales] = useState<
+    TopGameByGlobalSales[]
+  >([]);
+  const [topGamesByUserRating, setTopGamesByUserRating] = useState<
+    TopGameByUserRating[]
+  >([]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [isLoadingOverview, setIsLoadingOverview] = useState<boolean>(true);
   const [isLoadingBreakdown, setIsLoadingBreakdown] = useState<boolean>(false);
@@ -56,8 +61,10 @@ export function useGameSalesAnalysis({
   const normalizedFilters = useMemo(
     () => ({
       genre: selectedGenre === "All Genres" ? undefined : selectedGenre,
-      platform: selectedPlatform === "All Platforms" ? undefined : selectedPlatform,
-      publisher: selectedPublisher === "All Publishers" ? undefined : selectedPublisher,
+      platform:
+        selectedPlatform === "All Platforms" ? undefined : selectedPlatform,
+      publisher:
+        selectedPublisher === "All Publishers" ? undefined : selectedPublisher,
     }),
     [selectedGenre, selectedPlatform, selectedPublisher],
   );
