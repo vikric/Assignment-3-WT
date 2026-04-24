@@ -10,14 +10,14 @@ export type SalesByYearPoint = {
   gameCount: number;
 };
 
+export type SalesByYearResponse = {
+  data: SalesByYearPoint[];
+};
+
 export type SalesByGenrePoint = {
   genre: string;
   totalGlobalSales: number;
   gameCount: number;
-};
-
-export type SalesByYearResponse = {
-  data: SalesByYearPoint[];
 };
 
 export type SalesByGenreResponse = {
@@ -25,4 +25,33 @@ export type SalesByGenreResponse = {
   meta: {
     selectedYear: number;
   };
+};
+
+export type TopGameByGlobalSales = {
+  id: number;
+  name: string;
+  year: number | null;
+  platform: string;
+  genre: string;
+  publisher: string;
+  globalSales: number;
+};
+
+export type TopGamesByGlobalSalesResponse = {
+  data: TopGameByGlobalSales[];
+};
+
+export type TopGameByUserRating = {
+  id: number;
+  name: string;
+  year: number | null;
+  platform: string;
+  genre: string;
+  publisher: string;
+  averageRating: number;
+  ratingCount: number;
+};
+
+export type TopGamesByUserRatingResponse = {
+  data: TopGameByUserRating[];
 };

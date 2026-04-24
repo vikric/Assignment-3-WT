@@ -1,9 +1,19 @@
 import { logoutUser } from "./OAuth";
-import type { AnalysisFilters, SalesByGenreResponse, SalesByYearResponse } from "../types/analysis";
+import type {
+  AnalysisFilters,
+  SalesByGenreResponse,
+  SalesByYearResponse,
+  TopGamesByGlobalSalesResponse,
+  TopGamesByUserRatingResponse,
+} from "../types/analysis";
 
 const ANALYSIS_API_URL = import.meta.env.VITE_API_URL + "/analysis";
 
-function appendQueryParam(url: URL, key: string, value?: string | number): void {
+function appendQueryParam(
+  url: URL,
+  key: string,
+  value?: string | number,
+): void {
   if (value === undefined || value === "") {
     return;
   }
@@ -25,6 +35,18 @@ function buildSalesByYearUrl(filters: AnalysisFilters): string {
 
 function buildSalesByGenreUrl(year: number, filters: AnalysisFilters): string {
   const url = new URL(`${ANALYSIS_API_URL}/sales-by-year/${year}/genres`);
+  appendAnalysisFilters(url, filters);
+  return url.toString();
+}
+
+function buildTopGamesByGlobalSalesUrl(filters: AnalysisFilters): string {
+  const url = new URL(`${ANALYSIS_API_URL}/top-games/global-sales`);
+  appendAnalysisFilters(url, filters);
+  return url.toString();
+}
+
+function buildTopGamesByUserRatingUrl(filters: AnalysisFilters): string {
+  const url = new URL(`${ANALYSIS_API_URL}/top-games/user-rating`);
   appendAnalysisFilters(url, filters);
   return url.toString();
 }
@@ -56,7 +78,9 @@ async function fetchJson<T>(url: string): Promise<T> {
  * @param filters - Optional analysis filters.
  * @returns Aggregated sales points grouped by year.
  */
-export async function fetchSalesByYear(filters: AnalysisFilters = {}): Promise<SalesByYearResponse> {
+export async function fetchSalesByYear(
+  filters: AnalysisFilters = {},
+): Promise<SalesByYearResponse> {
   const url = buildSalesByYearUrl(filters);
   return fetchJson<SalesByYearResponse>(url);
 }
@@ -68,7 +92,24 @@ export async function fetchSalesByYear(filters: AnalysisFilters = {}): Promise<S
  * @param filters - Optional analysis filters.
  * @returns Aggregated sales points grouped by genre.
  */
-export async function fetchSalesByGenre(year: number, filters: AnalysisFilters = {}): Promise<SalesByGenreResponse> {
+export async function fetchSalesByGenre(
+  year: number,
+  filters: AnalysisFilters = {},
+): Promise<SalesByGenreResponse> {
   const url = buildSalesByGenreUrl(year, filters);
   return fetchJson<SalesByGenreResponse>(url);
+}
+
+export async function fetchTopGamesByGlobalSales(
+  filters: AnalysisFilters = {},
+): Promise<TopGamesByGlobalSalesResponse> {
+  const url = buildTopGamesByGlobalSalesUrl(filters);
+  return fetchJson<TopGamesByGlobalSalesResponse>(url);
+}
+
+export async function fetchTopGamesByUserRating(
+  filters: AnalysisFilters = {},
+): Promise<TopGamesByUserRatingResponse> {
+  const url = buildTopGamesByUserRatingUrl(filters);
+  return fetchJson<TopGamesByUserRatingResponse>(url);
 }

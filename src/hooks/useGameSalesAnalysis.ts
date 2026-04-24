@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchSalesByGenre, fetchSalesByYear } from "../services/analysisService";
-import type { SalesByGenrePoint, SalesByYearPoint } from "../types/analysis";
+import {
+  fetchSalesByGenre,
+  fetchSalesByYear,
+  fetchTopGamesByGlobalSales,
+  fetchTopGamesByUserRating,
+} from "../services/analysisService";
+import type {
+  SalesByGenrePoint,
+  SalesByYearPoint,
+  TopGameByGlobalSales,
+  TopGameByUserRating,
+} from "../types/analysis";
 
 type UseGameSalesAnalysisFilters = {
   selectedGenre: string;
@@ -11,9 +21,12 @@ type UseGameSalesAnalysisFilters = {
 type UseGameSalesAnalysisResult = {
   salesByYear: SalesByYearPoint[];
   salesByGenre: SalesByGenrePoint[];
+  topGamesByGlobalSales: TopGameByGlobalSales[];
+  topGamesByUserRating: TopGameByUserRating[];
   selectedYear: number | null;
   isLoadingOverview: boolean;
   isLoadingBreakdown: boolean;
+  isLoadingTopLists: boolean;
   errorMessage: string;
   selectYear: (year: number) => void;
   clearSelectedYear: () => void;
@@ -23,7 +36,7 @@ type UseGameSalesAnalysisResult = {
  * Loads aggregated sales analysis data for the analysis page.
  *
  * @param filters - Selected analysis filter values.
- * @returns Overview and drill-down datasets with loading state and actions.
+ * @returns Overview, drill-down datasets and toplists with loading state and actions.
  */
 export function useGameSalesAnalysis({
   selectedGenre,
@@ -32,9 +45,12 @@ export function useGameSalesAnalysis({
 }: UseGameSalesAnalysisFilters): UseGameSalesAnalysisResult {
   const [salesByYear, setSalesByYear] = useState<SalesByYearPoint[]>([]);
   const [salesByGenre, setSalesByGenre] = useState<SalesByGenrePoint[]>([]);
+  const [topGamesByGlobalSales, setTopGamesByGlobalSales] = useState<TopGameByGlobalSales[]>([]);
+  const [topGamesByUserRating, setTopGamesByUserRating] = useState<TopGameByUserRating[]>([]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [isLoadingOverview, setIsLoadingOverview] = useState<boolean>(true);
   const [isLoadingBreakdown, setIsLoadingBreakdown] = useState<boolean>(false);
+  const [isLoadingTopLists, setIsLoadingTopLists] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
 
   const normalizedFilters = useMemo(
@@ -50,7 +66,7 @@ export function useGameSalesAnalysis({
     let isMounted = true;
 
     /**
-     * Loads overview chart data and picks a default year when available.
+     * Loads overview chart data.
      *
      * @returns Promise that resolves when loading completes.
      */
@@ -60,14 +76,12 @@ export function useGameSalesAnalysis({
         setErrorMessage("");
 
         const result = await fetchSalesByYear(normalizedFilters);
-        console.log(result)
 
         if (!isMounted) {
           return;
         }
 
         setSalesByYear(result.data);
-
       } catch (error) {
         console.error("Could not load yearly sales analysis:", error);
 
@@ -91,12 +105,58 @@ export function useGameSalesAnalysis({
   }, [normalizedFilters]);
 
   useEffect(() => {
+    let isMounted = true;
+
+    /**
+     * Loads both top 10 lists for the current filters.
+     *
+     * @returns Promise that resolves when loading completes.
+     */
+    async function loadTopLists(): Promise<void> {
+      try {
+        setIsLoadingTopLists(true);
+        setErrorMessage("");
+
+        const [globalSalesResult, userRatingResult] = await Promise.all([
+          fetchTopGamesByGlobalSales(normalizedFilters),
+          fetchTopGamesByUserRating(normalizedFilters),
+        ]);
+
+        if (!isMounted) {
+          return;
+        }
+
+        setTopGamesByGlobalSales(globalSalesResult.data);
+        setTopGamesByUserRating(userRatingResult.data);
+      } catch (error) {
+        console.error("Could not load analysis toplists:", error);
+
+        if (isMounted) {
+          setErrorMessage("Could not fetch analysis toplists from API.");
+          setTopGamesByGlobalSales([]);
+          setTopGamesByUserRating([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingTopLists(false);
+        }
+      }
+    }
+
+    void loadTopLists();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [normalizedFilters]);
+
+  useEffect(() => {
     if (selectedYear === null) {
       return;
     }
 
     let isMounted = true;
-    const year = selectedYear
+    const year = selectedYear;
 
     /**
      * Loads genre drill-down data for the selected year.
@@ -107,6 +167,7 @@ export function useGameSalesAnalysis({
       try {
         setIsLoadingBreakdown(true);
         setErrorMessage("");
+
         const result = await fetchSalesByGenre(year, normalizedFilters);
 
         if (!isMounted) {
@@ -158,9 +219,12 @@ export function useGameSalesAnalysis({
   return {
     salesByYear,
     salesByGenre,
+    topGamesByGlobalSales,
+    topGamesByUserRating,
     selectedYear,
     isLoadingOverview,
     isLoadingBreakdown,
+    isLoadingTopLists,
     errorMessage,
     selectYear,
     clearSelectedYear,
