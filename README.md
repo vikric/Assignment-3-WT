@@ -1,122 +1,222 @@
-# Workorder ?
+# Video Game Sales Frontend
 
-## Issue 3
+A React-based frontend for the Video Game Sales API. The application lets users log in with GitHub OAuth, browse games, filter data, add games to their library, and view interactive analytics charts for game and sales data.
 
-As a developer, I want to manage dependencies and organize scripts I use often.  
-Depending on the program environment used, make sure to use manifest files according to best practices.
+## Contents
 
-## Issue 2
+- GitHub OAuth login through the backend API
+- Protected routes for authenticated users
+- Dashboard with paginated game cards
+- Filtering by name, genre, platform, and publisher
+- User library with status and rating
+- Analytics view with charts and top lists
+- Responsive layout
+- Docker/Nginx for production
 
-As a developer, I want to reuse code.
+## Technologies
 
-- [ ] I am looking for packages that solve a problem before I implement my own solution. (not general OAuth packages though)
+- React 19
+- TypeScript
+- Vite
+- React Router
+- Tailwind CSS
+- Recharts
+- Lucide React
+- Docker
+- Nginx
 
-- [ ] Before I use a package, I validate the package by checking when it was last updated and how many people use it.
+## Project Structure
 
-## Issue 1
+```text
+.
+├── public/                       # Static public assets
+├── src/
+│   ├── components/               # UI components
+│   │   ├── analysis/             # Charts, filters, and analytics components
+│   │   ├── games/                # Game cards, library cards, and filters
+│   │   └── ui/                   # Reusable UI components
+│   ├── hooks/                    # React hooks for auth, games, library, and analytics
+│   ├── layout/                   # Main layout
+│   ├── pages/                    # Pages/routes
+│   ├── routes/                   # GuestRoute and ProtectedRoute
+│   ├── services/                 # API requests
+│   ├── types/                    # TypeScript types
+│   ├── utils/                    # Utility functions
+│   ├── app.tsx                   # Application routing
+│   └── main.tsx                  # Entry point
+├── docker-compose.yml
+├── Dockerfile
+├── nginx.conf
+├── package.json
+└── README.md
+```
 
-As a developer, I want the code to be clear and well-structured
+## Requirements
 
-- [ ] The code is split into well defined parts.
+- Node.js 20 or later
+- npm
+- A running instance of the Video Game Sales API backend
+- Docker and Docker Compose if the application should be run in containers
 
-## Issue 5
+## Environment Variables
 
-As a developer, I want the source code to follow a coding standard.
+Create a `.env` file in the project root.
 
-## Issue 14
+```env
+VITE_API_URL=http://localhost:8080/api/v2
+```
 
-The web application must use the RESTful API you built in the previous assignment (API) as its data source. The front-end should fetch data from the API — not read directly from a database or local files.
+For production, the value should point to the public API address, for example:
 
-- [ ] The application fetches data from the API built in the previous assignment.
-- [ ] API requests are handled properly (loading states, error handling).
+```env
+VITE_API_URL=https://example.com/api/v2
+```
 
-## Issue 15
+## Installation
 
-As a user, I want to log in to the dashboard using a third-party OAuth provider so that I can securely access the application and its data.
+```bash
+npm install
+```
 
-The dashboard must authenticate users via OAuth 2.0 using a third-party provider (e.g. GitHub, Google, or GitLab). After the user authenticates with the OAuth provider, the dashboard maps their identity to a user in your WT1 API (via its existing register/login endpoints) and obtains a JWT. All subsequent API requests use this JWT for authorization.
+## Run the Development Server
 
-![alt text](image.png)
+```bash
+npm run dev
+```
 
-- [ ] Users authenticate via OAuth 2.0 with a third-party provider (e.g. GitHub, Google, or GitLab).
-- [ ] Unauthenticated users are redirected to the OAuth login flow.
-- [ ] The OAuth authorization code exchange is handled server-side (client secret is never exposed to the browser).
-- [ ] After OAuth, the user's identity is mapped to the API user (auto-register if new, or log in if existing) and a JWT is obtained.
+Vite will then show the local address in the terminal, usually:
 
-- [ ] The JWT is stored securely and sent with all API requests.
+```text
+http://localhost:5173
+```
 
-- [ ] The application handles expired or invalid tokens gracefully (e.g. re-authenticate, show an error).
+If the backend CORS allowlist only allows the frontend on port `3005`, update the backend CORS configuration or run the frontend through Docker/Nginx on port `3005`.
 
-- [ ] Users can log out and their session/token is cleared.
+## Run with Docker
 
-## Issue 8
+Build and start the frontend:
 
-As a developer and end-user, I want the keys and tokens to be handled correctly.
+```bash
+docker compose up -d --build
+```
 
-- [ ] The keys and tokens should not be version controlled by git.
+The application will then run at:
 
-- [ ] Different keys and secrets are used in development and in production.
+```text
+http://localhost:3005
+```
 
-## Issue 11
+The Docker build compiles the React application and serves it through Nginx.
 
-As a user, I want to see an interactive graphical representation of the data
+## NPM Scripts
 
-The application must include at least one data visualization (chart, map, graph, etc.) that is interactive.
+| Command           | Description                                   |
+| ----------------- | --------------------------------------------- |
+| `npm run dev`     | Starts Vite in development mode               |
+| `npm run build`   | Type-checks and builds the production version |
+| `npm run lint`    | Runs ESLint                                   |
+| `npm run preview` | Previews the production build locally         |
 
-- [ ] At least one visualization is rendered using a visualization library (e.g. D3.js, Chart.js, Plotly, or similar).
-- [ ] The visualization updates dynamically based on the data fetched from the API.
-- [ ] The user can interact with the visualization in a meaningful way (e.g. hover for details, click to drill down, zoom, pan, or filter).
-- [ ] The visualization handles 10 000+ data points without dumping all raw data into a single chart — data is aggregated, summarized, grouped, or otherwise adapted for meaningful display.
+## Routes
 
-- [ ] The chosen aggregation/adaptation strategy is appropriate for the data type (e.g. averages over time periods, counts per category, geographic clustering, top-N with drill-down, etc.).
+| Route            | Access        | Description                       |
+| ---------------- | ------------- | --------------------------------- |
+| `/`              | Guest         | Redirects to `/login`             |
+| `/login`         | Guest         | Login page                        |
+| `/auth/callback` | Guest         | OAuth callback after GitHub login |
+| `/dashboard`     | Authenticated | Game list and filtering           |
+| `/mylibrary`     | Authenticated | User's game library               |
+| `/analysis`      | Authenticated | Charts and analytics data         |
+| `/profile`       | Authenticated | Profile and account management    |
+| `*`              | Everyone      | 404 page                          |
 
-- [ ] The user can navigate from high-level overviews to more detailed views of the data (e.g. zoom into a time range, click a category to see its items, paginate through results).
+## API Integration
 
-## Issue 13
+The frontend uses `VITE_API_URL` as its base URL and communicates with the backend endpoints, including:
 
-As an end-user, I want the web application to load efficiently even with a large amount of data.
+| Feature        | Endpoint                               |
+| -------------- | -------------------------------------- |
+| GitHub login   | `/auth/github`                         |
+| Current user   | `/auth/me`                             |
+| Logout         | `/auth/logout`                         |
+| Delete account | `/auth/me`                             |
+| Games          | `/games`                               |
+| Filter values  | `/genres`, `/platforms`, `/publishers` |
+| Library        | `/library`                             |
+| Analytics      | `/analysis/*`                          |
 
-- [ ] The application does not fetch the entire dataset at once — use pagination, lazy loading, or on-demand requests to load only the data that is needed.
-- [ ] Filtering, sorting, and other interactions respond without excessive delay.
-- [ ] Long-running operations show a loading indicator or progress feedback to the user.
-- [ ] The application uses at least one deliberate performance strategy (e.g. efficient API queries, caching, background processing, debounced requests, or server-side aggregation).
+Authenticated requests are sent with:
 
-## Issue 4
+```ts
+credentials: "include";
+```
 
-As a developer, I want to document the source code.
+This means the backend auth cookie is used for the session.
 
-- [ ] All classes are documented.
-- [ ] All functions/methods, except anonymous ones, are documented.
+## Main Features
 
-- [ ] Code hard to understand is documented with line comments.
+### Login and Session Handling
 
-## Issue 7
+`src/services/OAuth.ts` handles GitHub login, the current user, logout, and auth state. `GuestRoute` and `ProtectedRoute` control which pages are accessible depending on whether the user is logged in.
 
-As an end-user, I want to access the service over the internet.
+### Dashboard
 
-The services created need to be accessible over the public internet.
+The dashboard fetches games through `src/services/gameService.ts`. It supports pagination and filters for name, genre, platform, and publisher.
 
-- [ ] HTTPS must be enforced. The application should respond on HTTP, but this should result in a redirect to HTTPS.
+### My Library
 
-- [ ] The services must be resilient against application crashes. The services should restart automatically.
+The library uses `src/services/libraryService.ts` to fetch, update, and remove the user's library entries. Games can be added from game cards in the dashboard.
 
-- [ ] The services must be operational in a "production" environment. Only packages necessary for the operational needs should be installed (no development dependencies).
+### Analytics
 
-## Issue 6
+The analytics view uses `src/services/analysisService.ts` and Recharts to display sales by year, genre breakdowns, and top lists.
 
-As a student, I want it to be possible for the examiner to follow the creation of the application.
+## Build for Production
 
-There must be a complete commit history in all projects when submitting the assignment. To ensure this, make commits often and follow the guidelines at Coursepress Manual, Git Commit Messages.
+```bash
+npm run build
+```
 
-- [ ] I can show a complete commit history in all projects.
+Production files are created in:
 
-- [ ] I have at least 20 commits (negotiable) in total.
-- [ ] I have a .gitignore file in every project to control that no unnecessary files are committed.
+```text
+dist/
+```
 
-## Issue 12
+Preview the build:
 
-## Closed?
+```bash
+npm run preview
+```
 
-As a developer, I want to use a specific version of Elastic Search
+## Production Server with Nginx
 
-- [ ] Use Elasticsearch version 6.8.22 or higher
+The `Dockerfile` first builds the application with Node and then copies `dist/` to an Nginx container. `nginx.conf` is configured for SPA routing with:
+
+```nginx
+try_files $uri $uri/ /index.html;
+```
+
+This makes direct visits to routes such as `/dashboard` and `/analysis` work correctly.
+
+## Troubleshooting
+
+### API Requests Fail
+
+Check that `VITE_API_URL` points to the backend `/api/v2` base path.
+
+### Login Does Not Work
+
+Check that the backend GitHub OAuth variables are set correctly and that the callback URL matches the one registered with GitHub.
+
+### 401 After a While
+
+The session or JWT token may have expired. The application tries to handle this by logging the user out and requiring a new login.
+
+### Direct Link to a Protected Page Returns 404 in Production
+
+Check that the Nginx configuration uses fallback to `index.html`.
+
+## License
+
+Private project according to `package.json`.
