@@ -1,6 +1,7 @@
 import type { Game } from "../../types/game";
 import { useState } from "react";
 import { CalendarDays, Tag, Gamepad2 } from "lucide-react";
+import { addGameToLibrary } from "../../services/libraryService";
 
 type GameCardProps = {
   game: Game;
@@ -13,40 +14,8 @@ type GameCardProps = {
  * @returns A styled game card component.
  */
 export default function GameCard({ game }: GameCardProps) {
-  const API_BASE_URL = import.meta.env.VITE_API_URL;
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [buttonText, setButtonText] = useState<string>("+ Add to Library");
-
-  /**
-   * Sends a request to add the current game to the authenticated user's library.
-   *
-   * @returns Promise that resolves when the request is complete.
-   * @throws Error when the request fails.
-   */
-  async function addGameToLibrary(): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/library`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        game_id: game.id,
-      }),
-    });
-
-    if (response.status === 401) {
-      throw new Error("You must be logged in to add a game.");
-    }
-
-    if (response.status === 409) {
-      throw new Error("Game already exists in library.");
-    }
-
-    if (!response.ok) {
-      throw new Error(`Could not add game to library. Status: ${response.status}`);
-    }
-  }
 
   /**
    * Handles add-to-library button clicks.
@@ -56,7 +25,7 @@ export default function GameCard({ game }: GameCardProps) {
   async function handleAddToLibrary(): Promise<void> {
     try {
       setIsSubmitting(true);
-      await addGameToLibrary();
+      await addGameToLibrary(game.id);
       setButtonText("Added");
     } catch (error) {
       console.error("Failed to add game to library:", error);

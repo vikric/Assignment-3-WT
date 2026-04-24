@@ -12,7 +12,11 @@ export type FetchGamesParams = {
   publisher?: string;
 };
 
-function appendQueryParam(url: URL, key: string, value?: string | number): void {
+function appendQueryParam(
+  url: URL,
+  key: string,
+  value?: string | number,
+): void {
   if (value === undefined || value === "") {
     return;
   }
@@ -20,7 +24,14 @@ function appendQueryParam(url: URL, key: string, value?: string | number): void 
   url.searchParams.set(key, String(value));
 }
 
-function buildGamesUrl({ page = 1, limit = 12, name, genre, platform, publisher }: FetchGamesParams): string {
+function buildGamesUrl({
+  page = 1,
+  limit = 12,
+  name,
+  genre,
+  platform,
+  publisher,
+}: FetchGamesParams): string {
   const url = new URL(GAMES_API_URL);
 
   appendQueryParam(url, "page", page);
@@ -40,7 +51,9 @@ function buildGamesUrl({ page = 1, limit = 12, name, genre, platform, publisher 
  * @returns A paginated response containing games and metadata.
  * @throws Error when the request fails or returns a non-OK response.
  */
-export async function fetchGames(params: FetchGamesParams = {}): Promise<PaginatedGamesResponse> {
+export async function fetchGames(
+  params: FetchGamesParams = {},
+): Promise<PaginatedGamesResponse> {
   const url = buildGamesUrl(params);
 
   const response = await fetch(url, {

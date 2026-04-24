@@ -18,7 +18,11 @@ export type PaginatedLibraryResponse = {
   meta: PaginationState;
 };
 
-function appendQueryParam(url: URL, key: string, value?: string | number): void {
+function appendQueryParam(
+  url: URL,
+  key: string,
+  value?: string | number,
+): void {
   if (value === undefined || value === "") {
     return;
   }
@@ -32,7 +36,14 @@ function appendQueryParam(url: URL, key: string, value?: string | number): void 
  * @param params - Query parameters for pagination and filtering.
  * @returns Full request URL.
  */
-function buildLibraryUrl({ page = 1, limit = 12, name, genre, platform, publisher }: FetchLibraryParams): string {
+function buildLibraryUrl({
+  page = 1,
+  limit = 12,
+  name,
+  genre,
+  platform,
+  publisher,
+}: FetchLibraryParams): string {
   const url = new URL(LIBRARY_API_URL);
 
   appendQueryParam(url, "page", page);
@@ -52,7 +63,9 @@ function buildLibraryUrl({ page = 1, limit = 12, name, genre, platform, publishe
  * @returns Library data with pagination metadata.
  * @throws Error when the request fails.
  */
-export async function fetchLibrary(params: FetchLibraryParams = {}): Promise<PaginatedLibraryResponse> {
+export async function fetchLibrary(
+  params: FetchLibraryParams = {},
+): Promise<PaginatedLibraryResponse> {
   const url = buildLibraryUrl(params);
 
   const response = await fetch(url, {
@@ -77,6 +90,40 @@ export async function fetchLibrary(params: FetchLibraryParams = {}): Promise<Pag
 }
 
 /**
+ * Adds game to users library.
+ *
+ * @param game_id - The game id to be added.
+ * @returns Library data with pagination metadata.
+ * @throws Error when the request fails.
+ */
+export async function addGameToLibrary(game_id: number): Promise<void> {
+  const response = await fetch(`${LIBRARY_API_URL}`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      game_id: game_id,
+    }),
+  });
+
+  if (response.status === 401) {
+    throw new Error("You must be logged in to add a game.");
+  }
+
+  if (response.status === 409) {
+    throw new Error("Game already exists in library.");
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not add game to library. Status: ${response.status}`,
+    );
+  }
+}
+
+/**
  * Deletes one library entry by library row id.
  *
  * @param libraryId - Library entry id.
@@ -98,7 +145,9 @@ export async function deleteLibraryEntry(libraryId: number): Promise<void> {
   }
 
   if (!response.ok) {
-    throw new Error(`Could not delete library entry. Status: ${response.status}`);
+    throw new Error(
+      `Could not delete library entry. Status: ${response.status}`,
+    );
   }
 }
 
@@ -129,7 +178,9 @@ export async function updateLibraryEntry(
   }
 
   if (!response.ok) {
-    throw new Error(`Could not update library entry. Status: ${response.status}`);
+    throw new Error(
+      `Could not update library entry. Status: ${response.status}`,
+    );
   }
 
   return response.json();
