@@ -5,11 +5,19 @@ import { CalendarDays, Tag, Gamepad2 } from "lucide-react";
 type LibraryCardProps = {
   library: Library;
   onDelete: (libraryId: number) => Promise<void>;
-  onStatusChange: (libraryId: number, status: Library["status"]) => Promise<void>;
+  onStatusChange: (
+    libraryId: number,
+    status: Library["status"],
+  ) => Promise<void>;
   onRatingChange: (libraryId: number, rating: number | null) => Promise<void>;
 };
 
-const STATUS_OPTIONS: Library["status"][] = ["backlog", "playing", "completed", "dropped"];
+const STATUS_OPTIONS: Library["status"][] = [
+  "backlog",
+  "playing",
+  "completed",
+  "dropped",
+];
 
 /**
  * Renders one entry from the user's library.
@@ -17,7 +25,12 @@ const STATUS_OPTIONS: Library["status"][] = ["backlog", "playing", "completed", 
  * @param props - Component props.
  * @returns A library card component.
  */
-export default function LibraryCard({ library, onDelete, onStatusChange, onRatingChange }: LibraryCardProps) {
+export default function LibraryCard({
+  library,
+  onDelete,
+  onStatusChange,
+  onRatingChange,
+}: LibraryCardProps) {
   /**
    * Handles status selection changes.
    *
@@ -55,10 +68,10 @@ export default function LibraryCard({ library, onDelete, onStatusChange, onRatin
         <div className="space-y-4">
           <div>
             <h2 className="text-2xl font-bold">{library.game_name}</h2>
-            <p className="mt-1 text-sm text-white/70">Publisher: {library.publisher}</p>
+            <p className="mt-1 text-white/70">Publisher: {library.publisher}</p>
           </div>
 
-          <div className="flex items-center gap-4 text-sm text-white/60">
+          <div className="flex items-center gap-4 text-white/60">
             <span className="flex items-center gap-1">
               <Gamepad2 className="h-4 w-4" />
               {library.platform}
@@ -70,7 +83,7 @@ export default function LibraryCard({ library, onDelete, onStatusChange, onRatin
             </span>
           </div>
 
-          <span className="flex items-center gap-1 text-sm text-white/60">
+          <span className="flex items-center gap-1 text-white/60">
             <CalendarDays className="h-4 w-4" />
             {library.year}
           </span>
@@ -78,14 +91,18 @@ export default function LibraryCard({ library, onDelete, onStatusChange, onRatin
 
         <div className="mt-auto space-y-4 pt-6">
           <div className="space-y-2">
-            <label className="block pl-2 text-sm text-white/70">Status</label>
+            <label className="block pl-2  text-white/70">Status</label>
             <select
               value={library.status}
               onChange={handleStatusChange}
               className="w-full rounded-xl border border-white/10 bg-white/10 px-4 py-3 text-white outline-none"
             >
               {STATUS_OPTIONS.map((statusOption) => (
-                <option key={statusOption} value={statusOption} className="bg-slate-900">
+                <option
+                  key={statusOption}
+                  value={statusOption}
+                  className="bg-slate-900"
+                >
                   {statusOption.charAt(0).toUpperCase() + statusOption.slice(1)}
                 </option>
               ))}
@@ -93,7 +110,9 @@ export default function LibraryCard({ library, onDelete, onStatusChange, onRatin
           </div>
 
           <div className="space-y-2">
-            <label className="flex pl-2 items-center text-sm text-white/70">Rating</label>
+            <label className="flex pl-2 items-center  text-white/70">
+              Rating
+            </label>
             <select
               value={library.rating ?? ""}
               onChange={handleRatingChange}
@@ -102,11 +121,17 @@ export default function LibraryCard({ library, onDelete, onStatusChange, onRatin
               <option value="" className="bg-slate-900">
                 No rating
               </option>
-              {Array.from({ length: 10 }, (_, index) => index + 1).map((ratingValue) => (
-                <option key={ratingValue} value={ratingValue} className="bg-slate-900">
-                  {ratingValue}/10
-                </option>
-              ))}
+              {Array.from({ length: 10 }, (_, index) => index + 1).map(
+                (ratingValue) => (
+                  <option
+                    key={ratingValue}
+                    value={ratingValue}
+                    className="bg-slate-900"
+                  >
+                    {ratingValue}/10
+                  </option>
+                ),
+              )}
             </select>
           </div>
 

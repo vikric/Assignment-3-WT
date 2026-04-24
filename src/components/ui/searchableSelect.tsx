@@ -108,7 +108,7 @@ export default function SearchableSelect({
 
   return (
     <div className="relative" ref={containerReference}>
-      <label className="mb-2 block text-sm text-white/70">{label}</label>
+      <label className="mb-2 block  text-white/70">{label}</label>
 
       <div className="relative">
         <input
@@ -124,7 +124,7 @@ export default function SearchableSelect({
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-white/60 hover:text-white"
+            className="absolute right-3 top-1/2 -translate-y-1/2  text-white/60 hover:text-white"
             aria-label={`Clear ${label}`}
           >
             ×

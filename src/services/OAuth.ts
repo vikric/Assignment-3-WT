@@ -115,3 +115,20 @@ export function notifyAuthChange(): void {
   fetchPromise = null;
   void refreshAuthState();
 }
+
+export async function deleteMyAccount(): Promise<void> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      method: "DELETE",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    if (!response.ok) {
+      throw new Error(`Could not delete account. Status: ${response.status}`);
+    }
+  } finally {
+    notifyAuthChange();
+  }
+}

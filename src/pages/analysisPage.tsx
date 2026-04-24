@@ -81,7 +81,7 @@ export default function AnalysisPage() {
           <div className="mb-4 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-2xl font-semibold">Global Sales by Year</h2>
-              <p className="text-sm text-white/65">
+              <p className=" text-white/65">
                 Click a year to drill down into the genre breakdown for that
                 period.
               </p>
@@ -111,7 +111,7 @@ export default function AnalysisPage() {
           <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="text-2xl font-semibold">Genre Breakdown</h2>
-              <p className="text-sm text-white/65">
+              <p className=" text-white/65">
                 {selectedYear === null
                   ? "Select a year in the overview chart to inspect the most important genres."
                   : `Detailed global sales breakdown for ${selectedYear}.`}
@@ -149,7 +149,7 @@ export default function AnalysisPage() {
             <h2 className="text-2xl font-semibold">
               Top 10 Games by Global Sales
             </h2>
-            <p className="text-sm text-white/65">
+            <p className=" text-white/65">
               Ranked by global sales for the currently selected filters.
             </p>
           </div>
@@ -164,7 +164,7 @@ export default function AnalysisPage() {
           ) : null}
           {!isLoadingTopLists && topGamesByGlobalSales.length > 0 ? (
             <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+              <table className="min-w-full ">
                 <thead className="text-left text-white/70">
                   <tr className="border-b border-white/10">
                     <th className="px-3 py-3">#</th>
@@ -192,7 +192,7 @@ export default function AnalysisPage() {
                       </td>
                       <td className="px-3 py-3 text-white/70">{game.genre}</td>
                       <td className="px-3 py-3 text-right font-semibold">
-                        {game.globalSales}
+                        {game.globalSales}M
                       </td>
                     </tr>
                   ))}
@@ -205,7 +205,7 @@ export default function AnalysisPage() {
               <h2 className="text-2xl font-semibold">
                 Top 10 Games by User Rating
               </h2>
-              <p className="text-sm text-white/65">
+              <p className=" text-white/65">
                 Ranked by average rating from all users in the library.
               </p>
             </div>
@@ -222,7 +222,7 @@ export default function AnalysisPage() {
 
             {!isLoadingTopLists && topGamesByUserRating.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
+                <table className="min-w-full ">
                   <thead className="text-left text-white/70">
                     <tr className="border-b border-white/10">
                       <th className="px-3 py-3">#</th>

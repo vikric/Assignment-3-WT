@@ -61,7 +61,7 @@ export default function GameFilters({
     <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-sm">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
         <div>
-          <label htmlFor="game-name-search" className="mb-2 block text-sm text-white/70">
+          <label htmlFor="game-name-search" className="mb-2 block text-white/70">
             Search by name
           </label>
 
@@ -103,7 +103,7 @@ export default function GameFilters({
         />
 
         <div>
-          <label className="mb-2 block text-sm text-white/70">Results per page</label>
+          <label className="mb-2 block text-white/70">Results per page</label>
           <select
           
             value={limit}
