@@ -10,6 +10,7 @@ const DashboardPage = lazy(() => import("./pages/dashboardPage"));
 const MyLibraryPage = lazy(() => import("./pages/myLibrary"));
 const AnalysisPage = lazy(() => import("./pages/analysisPage"));
 const ProfilePage = lazy(() => import("./pages/profilePage"));
+const NotFound = lazy(() => import("./pages/notFound"));
 
 const App = () => {
   return (
@@ -20,6 +21,7 @@ const App = () => {
             <Route path="/" element={<Navigate to="/login" replace />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/auth/callback" element={<OAuthCallbackPage />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           <Route element={<ProtectedRoute />}>
@@ -27,8 +29,8 @@ const App = () => {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/mylibrary" element={<MyLibraryPage />} />
               <Route path="/analysis" element={<AnalysisPage />} />
-
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="*" element={<NotFound />} />
             </Route>
           </Route>
         </Routes>

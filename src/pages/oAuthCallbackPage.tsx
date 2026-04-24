@@ -18,9 +18,11 @@ export default function OAuthCallbackPage() {
     async function completeLogin(): Promise<void> {
       try {
         const user = await fetchCurrentUser();
-        console.log(user)
+
         if (!user) {
-          setErrorMessage("OAuth login completed, but no authenticated session was found.");
+          setErrorMessage(
+            "OAuth login completed, but no authenticated session was found.",
+          );
           return;
         }
 

@@ -44,7 +44,8 @@ export default function LoginCard() {
           type="button"
           onClick={handleGithubLogin}
           disabled={isSubmitting}
-          className="w-full cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 py-3 font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
+          className="w-full cursor-pointer rounded-xl border border-white/20 bg-white/10 px-4 py-3
+          font-semibold text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? "Redirecting..." : "Login with GitHub"}
         </button>
