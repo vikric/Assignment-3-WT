@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
 import { fetchGames } from "../services/gameService";
+import { normalizeFilter } from "../utils/filters";
 import type { Game } from "../types/game";
 import type { PaginationState } from "../types/pagination.types";
-
-type UseGamesFilters = {
-  searchTerm: string;
-  selectedGenre: string;
-  selectedPlatform: string;
-  selectedPublisher: string;
-};
 
 type UseGamesResult = {
   games: Game[];
   pagination: PaginationState;
   isLoading: boolean;
   errorMessage: string;
+  searchTerm: string;
+  selectedGenre: string;
+  selectedPlatform: string;
+  selectedPublisher: string;
+  handleSearchTermChange: (value: string) => void;
+  handleGenreChange: (value: string) => void;
+  handlePlatformChange: (value: string) => void;
+  handlePublisherChange: (value: string) => void;
   goToPage: (pageNumber: number) => void;
   goToNextPage: () => void;
   goToPreviousPage: () => void;
@@ -22,20 +24,18 @@ type UseGamesResult = {
 };
 
 /**
- * Handles game fetching and pagination state.
+ * Handles game fetching, filter state, and pagination state.
  *
- * Genre, platform, publisher and name filters are sent to the API so filtering
- * is applied to the full dataset before pagination.
+ * Filters are applied server-side. Changing any filter resets to page one
+ * atomically so only one request is made per change.
  *
- * @param filters - Selected filter values from the UI.
- * @returns Games, pagination state, loading state, error state and pagination actions.
+ * @returns Games, filter state, pagination state, loading state and actions.
  */
-export function useGames({
-  searchTerm,
-  selectedGenre,
-  selectedPlatform,
-  selectedPublisher,
-}: UseGamesFilters): UseGamesResult {
+export function useGames(): UseGamesResult {
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
+  const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
+  const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
   const [games, setGames] = useState<Game[]>([]);
   const [pagination, setPagination] = useState<PaginationState>({
     totalEntries: 0,
@@ -61,19 +61,13 @@ export function useGames({
         setIsLoading(true);
         setErrorMessage("");
 
-        const trimmedSearchTerm = searchTerm.trim();
-        const nameFilter = trimmedSearchTerm === "" ? undefined : trimmedSearchTerm;
-        const genreFilter = selectedGenre === "All Genres" ? undefined : selectedGenre;
-        const platformFilter = selectedPlatform === "All Platforms" ? undefined : selectedPlatform;
-        const publisherFilter = selectedPublisher === "All Publishers" ? undefined : selectedPublisher;
-
         const result = await fetchGames({
           page: pagination.page,
           limit: pagination.limit,
-          name: nameFilter,
-          genre: genreFilter,
-          platform: platformFilter,
-          publisher: publisherFilter,
+          name: searchTerm.trim() || undefined,
+          genre: normalizeFilter(selectedGenre),
+          platform: normalizeFilter(selectedPlatform),
+          publisher: normalizeFilter(selectedPublisher),
         });
 
         if (!isMounted) {
@@ -103,66 +97,87 @@ export function useGames({
   }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
 
   /**
+   * Updates the search term and resets to page one.
+   *
+   * @param value - New search input value.
+   */
+  function handleSearchTermChange(value: string): void {
+    setSearchTerm(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
+   * Updates the selected genre and resets to page one.
+   *
+   * @param value - Selected genre value.
+   */
+  function handleGenreChange(value: string): void {
+    setSelectedGenre(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
+   * Updates the selected platform and resets to page one.
+   *
+   * @param value - Selected platform value.
+   */
+  function handlePlatformChange(value: string): void {
+    setSelectedPlatform(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
+   * Updates the selected publisher and resets to page one.
+   *
+   * @param value - Selected publisher value.
+   */
+  function handlePublisherChange(value: string): void {
+    setSelectedPublisher(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
    * Navigates to a specific page.
    *
    * @param pageNumber - Target page number.
-   * @returns Nothing.
    */
   function goToPage(pageNumber: number): void {
     if (pageNumber < 1 || pageNumber > pagination.totalPages) {
       return;
     }
 
-    setPagination((previousState) => ({
-      ...previousState,
-      page: pageNumber,
-    }));
+    setPagination((prev) => ({ ...prev, page: pageNumber }));
   }
 
   /**
    * Navigates to the next page if available.
-   *
-   * @returns Nothing.
    */
   function goToNextPage(): void {
     if (!pagination.hasNextPage) {
       return;
     }
 
-    setPagination((previousState) => ({
-      ...previousState,
-      page: previousState.page + 1,
-    }));
+    setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
   }
 
   /**
    * Navigates to the previous page if available.
-   *
-   * @returns Nothing.
    */
   function goToPreviousPage(): void {
     if (!pagination.hasPrevPage) {
       return;
     }
 
-    setPagination((previousState) => ({
-      ...previousState,
-      page: previousState.page - 1,
-    }));
+    setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
   }
 
   /**
    * Changes page size and resets to the first page.
    *
    * @param limit - New page size.
-   * @returns Nothing.
    */
   function changeLimit(limit: number): void {
-    setPagination((previousState) => ({
-      ...previousState,
-      page: 1,
-      limit,
-    }));
+    setPagination((prev) => ({ ...prev, page: 1, limit }));
   }
 
   return {
@@ -170,6 +185,14 @@ export function useGames({
     pagination,
     isLoading,
     errorMessage,
+    searchTerm,
+    selectedGenre,
+    selectedPlatform,
+    selectedPublisher,
+    handleSearchTermChange,
+    handleGenreChange,
+    handlePlatformChange,
+    handlePublisherChange,
     goToPage,
     goToNextPage,
     goToPreviousPage,

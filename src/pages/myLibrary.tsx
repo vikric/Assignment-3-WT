@@ -1,11 +1,8 @@
-import { useState } from "react";
 import GameFilters from "../components/games/gameFilters";
 import LibraryCard from "../components/games/libraryCard";
 import Pagination from "../components/ui/paginationControls";
 import { useGameFilterOptions } from "../hooks/useGameFilterOptions";
 import { useLibrary } from "../hooks/useLibrary";
-
-import "./dashboard.css";
 
 /**
  * Renders the authenticated user's library page.
@@ -13,11 +10,6 @@ import "./dashboard.css";
  * @returns The library page component.
  */
 export default function MyLibraryPage() {
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
-  const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
-  const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
-
   const {
     genres,
     platforms,
@@ -31,6 +23,14 @@ export default function MyLibraryPage() {
     pagination,
     isLoading,
     errorMessage,
+    searchTerm,
+    selectedGenre,
+    selectedPlatform,
+    selectedPublisher,
+    handleSearchTermChange,
+    handleGenreChange,
+    handlePlatformChange,
+    handlePublisherChange,
     goToPage,
     goToNextPage,
     goToPreviousPage,
@@ -38,56 +38,7 @@ export default function MyLibraryPage() {
     removeLibraryEntry,
     updateEntryStatus,
     updateEntryRating,
-  } = useLibrary({
-    searchTerm,
-    selectedGenre,
-    selectedPlatform,
-    selectedPublisher,
-  });
-
-  /**
-   * Updates the name search term and resets pagination to page one.
-   *
-   * @param value - Search input value.
-   * @returns Nothing.
-   */
-  function handleSearchTermChange(value: string): void {
-    setSearchTerm(value);
-    goToPage(1);
-  }
-
-  /**
-   * Updates the selected genre and resets pagination to page one.
-   *
-   * @param value - Selected genre value.
-   * @returns Nothing.
-   */
-  function handleGenreChange(value: string): void {
-    setSelectedGenre(value);
-    goToPage(1);
-  }
-
-  /**
-   * Updates the selected platform and resets pagination to page one.
-   *
-   * @param value - Selected platform value.
-   * @returns Nothing.
-   */
-  function handlePlatformChange(value: string): void {
-    setSelectedPlatform(value);
-    goToPage(1);
-  }
-
-  /**
-   * Updates the selected publisher and resets pagination to page one.
-   *
-   * @param value - Selected publisher value.
-   * @returns Nothing.
-   */
-  function handlePublisherChange(value: string): void {
-    setSelectedPublisher(value);
-    goToPage(1);
-  }
+  } = useLibrary();
 
   return (
     <main className="min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-8 text-white">

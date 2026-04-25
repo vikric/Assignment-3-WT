@@ -5,6 +5,7 @@ import {
   fetchTopGamesByGlobalSales,
   fetchTopGamesByUserRating,
 } from "../services/analysisService";
+import { normalizeFilter } from "../utils/filters";
 
 import type {
   SalesByGenrePoint,
@@ -29,7 +30,7 @@ type UseGameSalesAnalysisResult = {
   isLoadingBreakdown: boolean;
   isLoadingTopLists: boolean;
   errorMessage: string;
-  selectYear: (year: number) => void;
+  selectYear: (year: number | null) => void;
   clearSelectedYear: () => void;
 };
 
@@ -60,11 +61,9 @@ export function useGameSalesAnalysis({
 
   const normalizedFilters = useMemo(
     () => ({
-      genre: selectedGenre === "All Genres" ? undefined : selectedGenre,
-      platform:
-        selectedPlatform === "All Platforms" ? undefined : selectedPlatform,
-      publisher:
-        selectedPublisher === "All Publishers" ? undefined : selectedPublisher,
+      genre: normalizeFilter(selectedGenre),
+      platform: normalizeFilter(selectedPlatform),
+      publisher: normalizeFilter(selectedPublisher),
     }),
     [selectedGenre, selectedPlatform, selectedPublisher],
   );
@@ -163,7 +162,6 @@ export function useGameSalesAnalysis({
     }
 
     let isMounted = true;
-    const year = selectedYear;
 
     /**
      * Loads genre drill-down data for the selected year.
@@ -175,7 +173,7 @@ export function useGameSalesAnalysis({
         setIsLoadingBreakdown(true);
         setErrorMessage("");
 
-        const result = await fetchSalesByGenre(year, normalizedFilters);
+        const result = await fetchSalesByGenre(selectedYear, normalizedFilters);
 
         if (!isMounted) {
           return;
@@ -204,16 +202,6 @@ export function useGameSalesAnalysis({
   }, [normalizedFilters, selectedYear]);
 
   /**
-   * Selects one year in the overview chart.
-   *
-   * @param year - Year to show detailed analysis for.
-   * @returns Nothing.
-   */
-  function selectYear(year: number): void {
-    setSelectedYear(year);
-  }
-
-  /**
    * Clears the selected year and hides the drill-down chart.
    *
    * @returns Nothing.
@@ -233,7 +221,7 @@ export function useGameSalesAnalysis({
     isLoadingBreakdown,
     isLoadingTopLists,
     errorMessage,
-    selectYear,
+    selectYear: setSelectedYear,
     clearSelectedYear,
   };
 }

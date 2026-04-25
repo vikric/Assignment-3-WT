@@ -100,6 +100,12 @@ export async function fetchSalesByGenre(
   return fetchJson<SalesByGenreResponse>(url);
 }
 
+/**
+ * Fetches the top games ranked by global sales.
+ *
+ * @param filters - Optional analysis filters.
+ * @returns Top games ordered by global sales descending.
+ */
 export async function fetchTopGamesByGlobalSales(
   filters: AnalysisFilters = {},
 ): Promise<TopGamesByGlobalSalesResponse> {
@@ -107,6 +113,12 @@ export async function fetchTopGamesByGlobalSales(
   return fetchJson<TopGamesByGlobalSalesResponse>(url);
 }
 
+/**
+ * Fetches the top games ranked by user rating.
+ *
+ * @param filters - Optional analysis filters.
+ * @returns Top games ordered by user rating descending.
+ */
 export async function fetchTopGamesByUserRating(
   filters: AnalysisFilters = {},
 ): Promise<TopGamesByUserRatingResponse> {

@@ -109,7 +109,8 @@ export async function addGameToLibrary(game_id: number): Promise<void> {
   });
 
   if (response.status === 401) {
-    throw new Error("You must be logged in to add a game.");
+    await logoutUser();
+    throw new Error("Your session has expired. Please sign in again.");
   }
 
   if (response.status === 409) {
@@ -161,7 +162,7 @@ export async function deleteLibraryEntry(libraryId: number): Promise<void> {
  */
 export async function updateLibraryEntry(
   libraryId: number,
-  updates: { status?: string; rating?: number | null },
+  updates: { status?: Library["status"]; rating?: number | null },
 ): Promise<unknown> {
   const response = await fetch(`${LIBRARY_API_URL}/${libraryId}`, {
     method: "PUT",

@@ -1,5 +1,0 @@
-@import "tailwindcss";
-
-select {
-  @apply rounded-xl border border-white/10 bg-white/15 px-4 py-3 text-white outline-none cursor-pointer;
-}

@@ -1,42 +1,45 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { fetchLibrary, deleteLibraryEntry, updateLibraryEntry } from "../services/libraryService";
+import { normalizeFilter } from "../utils/filters";
 import type { Library } from "../types/library";
 import type { PaginationState } from "../types/pagination.types";
-
-type UseLibraryFilters = {
-  searchTerm: string;
-  selectedGenre: string;
-  selectedPlatform: string;
-  selectedPublisher: string;
-};
 
 type UseLibraryResult = {
   library: Library[];
   pagination: PaginationState;
   isLoading: boolean;
   errorMessage: string;
+  searchTerm: string;
+  selectedGenre: string;
+  selectedPlatform: string;
+  selectedPublisher: string;
+  handleSearchTermChange: (value: string) => void;
+  handleGenreChange: (value: string) => void;
+  handlePlatformChange: (value: string) => void;
+  handlePublisherChange: (value: string) => void;
   goToPage: (pageNumber: number) => void;
   goToNextPage: () => void;
   goToPreviousPage: () => void;
   changeLimit: (limit: number) => void;
-  refreshLibrary: () => Promise<void>;
+  refreshLibrary: () => void;
   removeLibraryEntry: (libraryId: number) => Promise<void>;
   updateEntryStatus: (libraryId: number, status: Library["status"]) => Promise<void>;
   updateEntryRating: (libraryId: number, rating: number | null) => Promise<void>;
 };
 
 /**
- * Handles fetching and pagination for the authenticated user's library.
+ * Handles fetching, filter state, and pagination for the authenticated user's library.
  *
- * @param filters - Selected filter values from the UI.
- * @returns Library data, pagination state and actions.
+ * Filters are applied server-side. Changing any filter resets to page one
+ * atomically so only one request is made per change.
+ *
+ * @returns Library data, filter state, pagination state and actions.
  */
-export function useLibrary({
-  searchTerm,
-  selectedGenre,
-  selectedPlatform,
-  selectedPublisher,
-}: UseLibraryFilters): UseLibraryResult {
+export function useLibrary(): UseLibraryResult {
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [selectedGenre, setSelectedGenre] = useState<string>("All Genres");
+  const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
+  const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
   const [library, setLibrary] = useState<Library[]>([]);
   const [pagination, setPagination] = useState<PaginationState>({
     totalEntries: 0,
@@ -48,51 +51,95 @@ export function useLibrary({
   });
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
-
-  /**
-   * Loads the current library page from the API.
-   *
-   * @returns Promise that resolves when loading is complete.
-   */
-  const loadLibrary = useCallback(async (): Promise<void> => {
-    try {
-      setIsLoading(true);
-      setErrorMessage("");
-
-      const trimmedSearchTerm = searchTerm.trim();
-      const nameFilter = trimmedSearchTerm === "" ? undefined : trimmedSearchTerm;
-      const genreFilter = selectedGenre === "All Genres" ? undefined : selectedGenre;
-      const platformFilter = selectedPlatform === "All Platforms" ? undefined : selectedPlatform;
-      const publisherFilter = selectedPublisher === "All Publishers" ? undefined : selectedPublisher;
-
-      const result = await fetchLibrary({
-        page: pagination.page,
-        limit: pagination.limit,
-        name: nameFilter,
-        genre: genreFilter,
-        platform: platformFilter,
-        publisher: publisherFilter,
-      });
-
-      setLibrary(result.data);
-      setPagination(result.meta);
-    } catch (error) {
-      console.error("Error loading library:", error);
-      setErrorMessage("Could not fetch library from API.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [pagination.limit, pagination.page, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
+  const [refreshKey, setRefreshKey] = useState<number>(0);
 
   useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      void loadLibrary();
-    }, 0);
+    let isMounted = true;
+
+    /**
+     * Loads the current library page from the API.
+     *
+     * @returns Promise that resolves when loading is complete.
+     */
+    async function loadLibrary(): Promise<void> {
+      try {
+        setIsLoading(true);
+        setErrorMessage("");
+
+        const result = await fetchLibrary({
+          page: pagination.page,
+          limit: pagination.limit,
+          name: searchTerm.trim() || undefined,
+          genre: normalizeFilter(selectedGenre),
+          platform: normalizeFilter(selectedPlatform),
+          publisher: normalizeFilter(selectedPublisher),
+        });
+
+        if (!isMounted) {
+          return;
+        }
+
+        setLibrary(result.data);
+        setPagination(result.meta);
+      } catch (error) {
+        console.error("Error loading library:", error);
+
+        if (isMounted) {
+          setErrorMessage("Could not fetch library from API.");
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void loadLibrary();
 
     return () => {
-      clearTimeout(timeoutId);
+      isMounted = false;
     };
-  }, [loadLibrary]);
+  }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher, refreshKey]);
+
+  /**
+   * Updates the search term and resets to page one.
+   *
+   * @param value - New search input value.
+   */
+  function handleSearchTermChange(value: string): void {
+    setSearchTerm(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
+   * Updates the selected genre and resets to page one.
+   *
+   * @param value - Selected genre value.
+   */
+  function handleGenreChange(value: string): void {
+    setSelectedGenre(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
+   * Updates the selected platform and resets to page one.
+   *
+   * @param value - Selected platform value.
+   */
+  function handlePlatformChange(value: string): void {
+    setSelectedPlatform(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
+
+  /**
+   * Updates the selected publisher and resets to page one.
+   *
+   * @param value - Selected publisher value.
+   */
+  function handlePublisherChange(value: string): void {
+    setSelectedPublisher(value);
+    setPagination((prev) => ({ ...prev, page: 1 }));
+  }
 
   /**
    * Navigates to a specific page.
@@ -104,10 +151,7 @@ export function useLibrary({
       return;
     }
 
-    setPagination((previousState) => ({
-      ...previousState,
-      page: pageNumber,
-    }));
+    setPagination((prev) => ({ ...prev, page: pageNumber }));
   }
 
   /**
@@ -118,10 +162,7 @@ export function useLibrary({
       return;
     }
 
-    setPagination((previousState) => ({
-      ...previousState,
-      page: previousState.page + 1,
-    }));
+    setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
   }
 
   /**
@@ -132,10 +173,7 @@ export function useLibrary({
       return;
     }
 
-    setPagination((previousState) => ({
-      ...previousState,
-      page: previousState.page - 1,
-    }));
+    setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
   }
 
   /**
@@ -144,18 +182,14 @@ export function useLibrary({
    * @param limit - New page size.
    */
   function changeLimit(limit: number): void {
-    setPagination((previousState) => ({
-      ...previousState,
-      page: 1,
-      limit,
-    }));
+    setPagination((prev) => ({ ...prev, page: 1, limit }));
   }
 
   /**
    * Refreshes the current page.
    */
-  async function refreshLibrary(): Promise<void> {
-    await loadLibrary();
+  function refreshLibrary(): void {
+    setRefreshKey((k) => k + 1);
   }
 
   /**
@@ -166,7 +200,7 @@ export function useLibrary({
   async function removeLibraryEntry(libraryId: number): Promise<void> {
     try {
       await deleteLibraryEntry(libraryId);
-      await loadLibrary();
+      setRefreshKey((k) => k + 1);
     } catch (error) {
       console.error("Error deleting library entry:", error);
       setErrorMessage("Could not delete game from library.");
@@ -182,7 +216,7 @@ export function useLibrary({
   async function updateEntryStatus(libraryId: number, status: Library["status"]): Promise<void> {
     try {
       await updateLibraryEntry(libraryId, { status });
-      await loadLibrary();
+      setRefreshKey((k) => k + 1);
     } catch (error) {
       console.error("Error updating status:", error);
       setErrorMessage("Could not update game status.");
@@ -198,7 +232,7 @@ export function useLibrary({
   async function updateEntryRating(libraryId: number, rating: number | null): Promise<void> {
     try {
       await updateLibraryEntry(libraryId, { rating });
-      await loadLibrary();
+      setRefreshKey((k) => k + 1);
     } catch (error) {
       console.error("Error updating rating:", error);
       setErrorMessage("Could not update game rating.");
@@ -210,6 +244,14 @@ export function useLibrary({
     pagination,
     isLoading,
     errorMessage,
+    searchTerm,
+    selectedGenre,
+    selectedPlatform,
+    selectedPublisher,
+    handleSearchTermChange,
+    handleGenreChange,
+    handlePlatformChange,
+    handlePublisherChange,
     goToPage,
     goToNextPage,
     goToPreviousPage,
