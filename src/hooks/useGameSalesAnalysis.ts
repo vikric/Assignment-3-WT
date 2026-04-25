@@ -14,6 +14,12 @@ import type {
   TopGameByUserRating,
 } from "../types/analysis";
 
+type NormalizedFilters = {
+  genre: string | undefined;
+  platform: string | undefined;
+  publisher: string | undefined;
+};
+
 type UseGameSalesAnalysisFilters = {
   selectedGenre: string;
   selectedPlatform: string;
@@ -34,6 +40,134 @@ type UseGameSalesAnalysisResult = {
   clearSelectedYear: () => void;
 };
 
+function useSalesByYear(filters: NormalizedFilters) {
+  const [salesByYear, setSalesByYear] = useState<SalesByYearPoint[]>([]);
+  const [isLoadingOverview, setIsLoadingOverview] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function load(): Promise<void> {
+      try {
+        setIsLoadingOverview(true);
+        setError("");
+        const result = await fetchSalesByYear(filters);
+        if (!isMounted) {
+          return;
+        }
+        setSalesByYear(result.data);
+      } catch (err) {
+        console.error("Could not load yearly sales analysis:", err);
+        if (isMounted) {
+          setError("Could not fetch analysis data from API.");
+          setSalesByYear([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingOverview(false);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      isMounted = false;
+    };
+  }, [filters]);
+
+  return { salesByYear, isLoadingOverview, error };
+}
+
+function useTopLists(filters: NormalizedFilters) {
+  const [topGamesByGlobalSales, setTopGamesByGlobalSales] = useState<TopGameByGlobalSales[]>([]);
+  const [topGamesByUserRating, setTopGamesByUserRating] = useState<TopGameByUserRating[]>([]);
+  const [isLoadingTopLists, setIsLoadingTopLists] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function load(): Promise<void> {
+      try {
+        setIsLoadingTopLists(true);
+        setError("");
+        const [globalSalesResult, userRatingResult] = await Promise.all([
+          fetchTopGamesByGlobalSales(filters),
+          fetchTopGamesByUserRating(filters),
+        ]);
+        if (!isMounted) {
+          return;
+        }
+        setTopGamesByGlobalSales(globalSalesResult.data);
+        setTopGamesByUserRating(userRatingResult.data);
+      } catch (err) {
+        console.error("Could not load analysis toplists:", err);
+        if (isMounted) {
+          setError("Could not fetch analysis toplists from API.");
+          setTopGamesByGlobalSales([]);
+          setTopGamesByUserRating([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingTopLists(false);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      isMounted = false;
+    };
+  }, [filters]);
+
+  return { topGamesByGlobalSales, topGamesByUserRating, isLoadingTopLists, error };
+}
+
+function useSalesByGenre(selectedYear: number | null, filters: NormalizedFilters) {
+  const [salesByGenre, setSalesByGenre] = useState<SalesByGenrePoint[]>([]);
+  const [isLoadingBreakdown, setIsLoadingBreakdown] = useState<boolean>(false);
+  const [error, setError] = useState<string>("");
+
+  useEffect(() => {
+    if (selectedYear === null) {
+      return;
+    }
+
+    const year = selectedYear;
+    let isMounted = true;
+
+    async function load(): Promise<void> {
+      try {
+        setIsLoadingBreakdown(true);
+        setError("");
+        const result = await fetchSalesByGenre(year, filters);
+        if (!isMounted) {
+          return;
+        }
+        setSalesByGenre(result.data);
+      } catch (err) {
+        console.error("Could not load genre breakdown analysis:", err);
+        if (isMounted) {
+          setError("Could not fetch drill-down analysis data from API.");
+          setSalesByGenre([]);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingBreakdown(false);
+        }
+      }
+    }
+
+    void load();
+    return () => {
+      isMounted = false;
+    };
+  }, [filters, selectedYear]);
+
+  return { salesByGenre, isLoadingBreakdown, error };
+}
+
 /**
  * Loads aggregated sales analysis data for the analysis page.
  *
@@ -45,21 +179,9 @@ export function useGameSalesAnalysis({
   selectedPlatform,
   selectedPublisher,
 }: UseGameSalesAnalysisFilters): UseGameSalesAnalysisResult {
-  const [salesByYear, setSalesByYear] = useState<SalesByYearPoint[]>([]);
-  const [salesByGenre, setSalesByGenre] = useState<SalesByGenrePoint[]>([]);
-  const [topGamesByGlobalSales, setTopGamesByGlobalSales] = useState<
-    TopGameByGlobalSales[]
-  >([]);
-  const [topGamesByUserRating, setTopGamesByUserRating] = useState<
-    TopGameByUserRating[]
-  >([]);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
-  const [isLoadingOverview, setIsLoadingOverview] = useState<boolean>(true);
-  const [isLoadingBreakdown, setIsLoadingBreakdown] = useState<boolean>(false);
-  const [isLoadingTopLists, setIsLoadingTopLists] = useState<boolean>(true);
-  const [errorMessage, setErrorMessage] = useState<string>("");
 
-  const normalizedFilters = useMemo(
+  const normalizedFilters = useMemo<NormalizedFilters>(
     () => ({
       genre: normalizeFilter(selectedGenre),
       platform: normalizeFilter(selectedPlatform),
@@ -68,160 +190,21 @@ export function useGameSalesAnalysis({
     [selectedGenre, selectedPlatform, selectedPublisher],
   );
 
-  useEffect(() => {
-    let isMounted = true;
-
-    /**
-     * Loads overview chart data.
-     *
-     * @returns Promise that resolves when loading completes.
-     */
-    async function loadSalesByYear(): Promise<void> {
-      try {
-        setIsLoadingOverview(true);
-        setErrorMessage("");
-
-        const result = await fetchSalesByYear(normalizedFilters);
-
-        if (!isMounted) {
-          return;
-        }
-
-        setSalesByYear(result.data);
-      } catch (error) {
-        console.error("Could not load yearly sales analysis:", error);
-
-        if (isMounted) {
-          setErrorMessage("Could not fetch analysis data from API.");
-          setSalesByYear([]);
-          setSelectedYear(null);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingOverview(false);
-        }
-      }
-    }
-
-    void loadSalesByYear();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [normalizedFilters]);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    /**
-     * Loads both top 10 lists for the current filters.
-     *
-     * @returns Promise that resolves when loading completes.
-     */
-    async function loadTopLists(): Promise<void> {
-      try {
-        setIsLoadingTopLists(true);
-        setErrorMessage("");
-
-        const [globalSalesResult, userRatingResult] = await Promise.all([
-          fetchTopGamesByGlobalSales(normalizedFilters),
-          fetchTopGamesByUserRating(normalizedFilters),
-        ]);
-
-        if (!isMounted) {
-          return;
-        }
-
-        setTopGamesByGlobalSales(globalSalesResult.data);
-        setTopGamesByUserRating(userRatingResult.data);
-      } catch (error) {
-        console.error("Could not load analysis toplists:", error);
-
-        if (isMounted) {
-          setErrorMessage("Could not fetch analysis toplists from API.");
-          setTopGamesByGlobalSales([]);
-          setTopGamesByUserRating([]);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingTopLists(false);
-        }
-      }
-    }
-
-    void loadTopLists();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [normalizedFilters]);
-
-  useEffect(() => {
-    if (selectedYear === null) {
-      return;
-    }
-
-    let isMounted = true;
-
-    /**
-     * Loads genre drill-down data for the selected year.
-     *
-     * @returns Promise that resolves when loading completes.
-     */
-    async function loadSalesByGenre(): Promise<void> {
-      try {
-        setIsLoadingBreakdown(true);
-        setErrorMessage("");
-
-        const result = await fetchSalesByGenre(selectedYear, normalizedFilters);
-
-        if (!isMounted) {
-          return;
-        }
-
-        setSalesByGenre(result.data);
-      } catch (error) {
-        console.error("Could not load genre breakdown analysis:", error);
-
-        if (isMounted) {
-          setErrorMessage("Could not fetch drill-down analysis data from API.");
-          setSalesByGenre([]);
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoadingBreakdown(false);
-        }
-      }
-    }
-
-    void loadSalesByGenre();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [normalizedFilters, selectedYear]);
-
-  /**
-   * Clears the selected year and hides the drill-down chart.
-   *
-   * @returns Nothing.
-   */
-  function clearSelectedYear(): void {
-    setSelectedYear(null);
-    setSalesByGenre([]);
-  }
+  const { salesByYear, isLoadingOverview, error: overviewError } = useSalesByYear(normalizedFilters);
+  const { topGamesByGlobalSales, topGamesByUserRating, isLoadingTopLists, error: topListsError } = useTopLists(normalizedFilters);
+  const { salesByGenre, isLoadingBreakdown, error: breakdownError } = useSalesByGenre(selectedYear, normalizedFilters);
 
   return {
     salesByYear,
-    salesByGenre,
+    salesByGenre: selectedYear !== null ? salesByGenre : [],
     topGamesByGlobalSales,
     topGamesByUserRating,
     selectedYear,
     isLoadingOverview,
     isLoadingBreakdown,
     isLoadingTopLists,
-    errorMessage,
+    errorMessage: overviewError || topListsError || breakdownError,
     selectYear: setSelectedYear,
-    clearSelectedYear,
+    clearSelectedYear: () => setSelectedYear(null),
   };
 }

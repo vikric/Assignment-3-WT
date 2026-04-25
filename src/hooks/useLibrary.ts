@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchLibrary, deleteLibraryEntry, updateLibraryEntry } from "../services/libraryService";
 import { normalizeFilter } from "../utils/filters";
+import { usePagination } from "./usePagination";
 import type { Library } from "../types/library";
 import type { PaginationState } from "../types/pagination.types";
 
@@ -30,8 +31,8 @@ type UseLibraryResult = {
 /**
  * Handles fetching, filter state, and pagination for the authenticated user's library.
  *
- * Filters are applied server-side. Changing any filter resets to page one
- * atomically so only one request is made per change.
+ * Changing any filter resets to page one atomically so only one request
+ * is made per change.
  *
  * @returns Library data, filter state, pagination state and actions.
  */
@@ -41,17 +42,12 @@ export function useLibrary(): UseLibraryResult {
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
   const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
   const [library, setLibrary] = useState<Library[]>([]);
-  const [pagination, setPagination] = useState<PaginationState>({
-    totalEntries: 0,
-    page: 1,
-    limit: 12,
-    totalPages: 1,
-    hasNextPage: false,
-    hasPrevPage: false,
-  });
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [refreshKey, setRefreshKey] = useState<number>(0);
+
+  const { pagination, setPagination, resetPage, goToPage, goToNextPage, goToPreviousPage, changeLimit } =
+    usePagination();
 
   useEffect(() => {
     let isMounted = true;
@@ -101,102 +97,13 @@ export function useLibrary(): UseLibraryResult {
     };
   }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher, refreshKey]);
 
-  /**
-   * Updates the search term and resets to page one.
-   *
-   * @param value - New search input value.
-   */
-  function handleSearchTermChange(value: string): void {
-    setSearchTerm(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
+  function handleSearchTermChange(value: string): void { setSearchTerm(value); resetPage(); }
+  function handleGenreChange(value: string): void { setSelectedGenre(value); resetPage(); }
+  function handlePlatformChange(value: string): void { setSelectedPlatform(value); resetPage(); }
+  function handlePublisherChange(value: string): void { setSelectedPublisher(value); resetPage(); }
 
-  /**
-   * Updates the selected genre and resets to page one.
-   *
-   * @param value - Selected genre value.
-   */
-  function handleGenreChange(value: string): void {
-    setSelectedGenre(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
+  function refreshLibrary(): void { setRefreshKey((k) => k + 1); }
 
-  /**
-   * Updates the selected platform and resets to page one.
-   *
-   * @param value - Selected platform value.
-   */
-  function handlePlatformChange(value: string): void {
-    setSelectedPlatform(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
-
-  /**
-   * Updates the selected publisher and resets to page one.
-   *
-   * @param value - Selected publisher value.
-   */
-  function handlePublisherChange(value: string): void {
-    setSelectedPublisher(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
-
-  /**
-   * Navigates to a specific page.
-   *
-   * @param pageNumber - Desired page number.
-   */
-  function goToPage(pageNumber: number): void {
-    if (pageNumber < 1 || pageNumber > pagination.totalPages) {
-      return;
-    }
-
-    setPagination((prev) => ({ ...prev, page: pageNumber }));
-  }
-
-  /**
-   * Navigates to the next page.
-   */
-  function goToNextPage(): void {
-    if (!pagination.hasNextPage) {
-      return;
-    }
-
-    setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
-  }
-
-  /**
-   * Navigates to the previous page.
-   */
-  function goToPreviousPage(): void {
-    if (!pagination.hasPrevPage) {
-      return;
-    }
-
-    setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
-  }
-
-  /**
-   * Changes page size and resets to page one.
-   *
-   * @param limit - New page size.
-   */
-  function changeLimit(limit: number): void {
-    setPagination((prev) => ({ ...prev, page: 1, limit }));
-  }
-
-  /**
-   * Refreshes the current page.
-   */
-  function refreshLibrary(): void {
-    setRefreshKey((k) => k + 1);
-  }
-
-  /**
-   * Deletes one entry and refreshes the page.
-   *
-   * @param libraryId - Library entry id.
-   */
   async function removeLibraryEntry(libraryId: number): Promise<void> {
     try {
       await deleteLibraryEntry(libraryId);
@@ -207,12 +114,6 @@ export function useLibrary(): UseLibraryResult {
     }
   }
 
-  /**
-   * Updates entry status and refreshes the page.
-   *
-   * @param libraryId - Library entry id.
-   * @param status - New status.
-   */
   async function updateEntryStatus(libraryId: number, status: Library["status"]): Promise<void> {
     try {
       await updateLibraryEntry(libraryId, { status });
@@ -223,12 +124,6 @@ export function useLibrary(): UseLibraryResult {
     }
   }
 
-  /**
-   * Updates entry rating and refreshes the page.
-   *
-   * @param libraryId - Library entry id.
-   * @param rating - New rating or null.
-   */
   async function updateEntryRating(libraryId: number, rating: number | null): Promise<void> {
     try {
       await updateLibraryEntry(libraryId, { rating });

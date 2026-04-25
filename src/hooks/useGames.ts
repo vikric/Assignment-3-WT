@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchGames } from "../services/gameService";
 import { normalizeFilter } from "../utils/filters";
+import { usePagination } from "./usePagination";
 import type { Game } from "../types/game";
 import type { PaginationState } from "../types/pagination.types";
 
@@ -24,10 +25,10 @@ type UseGamesResult = {
 };
 
 /**
- * Handles game fetching, filter state, and pagination state.
+ * Handles game fetching, filter state, and pagination.
  *
- * Filters are applied server-side. Changing any filter resets to page one
- * atomically so only one request is made per change.
+ * Changing any filter resets to page one atomically so only one request
+ * is made per change.
  *
  * @returns Games, filter state, pagination state, loading state and actions.
  */
@@ -37,16 +38,11 @@ export function useGames(): UseGamesResult {
   const [selectedPlatform, setSelectedPlatform] = useState<string>("All Platforms");
   const [selectedPublisher, setSelectedPublisher] = useState<string>("All Publishers");
   const [games, setGames] = useState<Game[]>([]);
-  const [pagination, setPagination] = useState<PaginationState>({
-    totalEntries: 0,
-    page: 1,
-    limit: 12,
-    totalPages: 1,
-    hasNextPage: false,
-    hasPrevPage: false,
-  });
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorMessage, setErrorMessage] = useState<string>("");
+
+  const { pagination, setPagination, resetPage, goToPage, goToNextPage, goToPreviousPage, changeLimit } =
+    usePagination();
 
   useEffect(() => {
     let isMounted = true;
@@ -96,89 +92,10 @@ export function useGames(): UseGamesResult {
     };
   }, [pagination.page, pagination.limit, searchTerm, selectedGenre, selectedPlatform, selectedPublisher]);
 
-  /**
-   * Updates the search term and resets to page one.
-   *
-   * @param value - New search input value.
-   */
-  function handleSearchTermChange(value: string): void {
-    setSearchTerm(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
-
-  /**
-   * Updates the selected genre and resets to page one.
-   *
-   * @param value - Selected genre value.
-   */
-  function handleGenreChange(value: string): void {
-    setSelectedGenre(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
-
-  /**
-   * Updates the selected platform and resets to page one.
-   *
-   * @param value - Selected platform value.
-   */
-  function handlePlatformChange(value: string): void {
-    setSelectedPlatform(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
-
-  /**
-   * Updates the selected publisher and resets to page one.
-   *
-   * @param value - Selected publisher value.
-   */
-  function handlePublisherChange(value: string): void {
-    setSelectedPublisher(value);
-    setPagination((prev) => ({ ...prev, page: 1 }));
-  }
-
-  /**
-   * Navigates to a specific page.
-   *
-   * @param pageNumber - Target page number.
-   */
-  function goToPage(pageNumber: number): void {
-    if (pageNumber < 1 || pageNumber > pagination.totalPages) {
-      return;
-    }
-
-    setPagination((prev) => ({ ...prev, page: pageNumber }));
-  }
-
-  /**
-   * Navigates to the next page if available.
-   */
-  function goToNextPage(): void {
-    if (!pagination.hasNextPage) {
-      return;
-    }
-
-    setPagination((prev) => ({ ...prev, page: prev.page + 1 }));
-  }
-
-  /**
-   * Navigates to the previous page if available.
-   */
-  function goToPreviousPage(): void {
-    if (!pagination.hasPrevPage) {
-      return;
-    }
-
-    setPagination((prev) => ({ ...prev, page: prev.page - 1 }));
-  }
-
-  /**
-   * Changes page size and resets to the first page.
-   *
-   * @param limit - New page size.
-   */
-  function changeLimit(limit: number): void {
-    setPagination((prev) => ({ ...prev, page: 1, limit }));
-  }
+  function handleSearchTermChange(value: string): void { setSearchTerm(value); resetPage(); }
+  function handleGenreChange(value: string): void { setSelectedGenre(value); resetPage(); }
+  function handlePlatformChange(value: string): void { setSelectedPlatform(value); resetPage(); }
+  function handlePublisherChange(value: string): void { setSelectedPublisher(value); resetPage(); }
 
   return {
     games,
